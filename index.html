@@ -1,0 +1,1685 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ドパガキ連打☆推しフェス！</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@800;900&family=M+PLUS+Rounded+1c:wght@800;900&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'M PLUS Rounded 1c', 'Inter', sans-serif;
+      touch-action: manipulation;
+    }
+
+    .font-digital {
+      font-family: 'Inter', sans-serif;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 背景テーマの滑らかな遷移 */
+    #dynamicBgLayer {
+      transition: background 0.35s ease;
+    }
+
+    /* 回転サンバースト（後光）アニメーション */
+    @keyframes spinSlow {
+      0% { transform: translate(-50%, -50%) rotate(0deg); }
+      100% { transform: translate(-50%, -50%) rotate(360deg); }
+    }
+    .sunburst-spin {
+      animation: spinSlow 10s linear infinite;
+    }
+
+    /* 画面シェイク（レベル別） */
+    @keyframes shakeLv1 {
+      0%, 100% { transform: translate(0, 0); }
+      25% { transform: translate(-2px, 2px); }
+      50% { transform: translate(2px, -2px); }
+      75% { transform: translate(-2px, -1px); }
+    }
+    @keyframes shakeLv2 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(-4px, 3px) rotate(-0.6deg); }
+      50% { transform: translate(4px, -3px) rotate(0.6deg); }
+      75% { transform: translate(-3px, -3px) rotate(-0.4deg); }
+    }
+    @keyframes shakeLv3 {
+      0%, 100% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-6px, 5px) rotate(-1.1deg); }
+      40% { transform: translate(6px, -5px) rotate(1.1deg); }
+      60% { transform: translate(-5px, -4px) rotate(-0.9deg); }
+      80% { transform: translate(5px, 4px) rotate(0.9deg); }
+    }
+    @keyframes shakeLv4 {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      20% { transform: translate(-8px, 6px) scale(1.015) rotate(-1.5deg); }
+      40% { transform: translate(8px, -6px) scale(1.015) rotate(1.5deg); }
+      60% { transform: translate(-7px, -5px) scale(1.01) rotate(-1.2deg); }
+      80% { transform: translate(7px, 5px) scale(1.01) rotate(1.2deg); }
+    }
+    .shake-1 { animation: shakeLv1 0.14s ease-out; }
+    .shake-2 { animation: shakeLv2 0.16s ease-out; }
+    .shake-3 { animation: shakeLv3 0.18s ease-out; }
+    .shake-4 { animation: shakeLv4 0.2s ease-out; }
+
+    /* トラップ誤爆時の激しい横揺れ */
+    @keyframes trapShake {
+      0%, 100% { transform: translateX(0); }
+      15% { transform: translateX(-14px) rotate(-2deg); }
+      30% { transform: translateX(14px) rotate(2deg); }
+      45% { transform: translateX(-11px) rotate(-1.5deg); }
+      60% { transform: translateX(11px) rotate(1.5deg); }
+      75% { transform: translateX(-6px); }
+      90% { transform: translateX(6px); }
+    }
+    .trap-shake-active {
+      animation: trapShake 0.36s ease-in-out;
+    }
+
+    /* ============================================================ */
+    /* 実機パチンコ風・八角形インパクトボタン（PUSH!!）デザイン      */
+    /* ============================================================ */
+    .pachinko-unit {
+      position: relative;
+      width: min(74vw, 290px);
+      height: min(74vw, 290px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      touch-action: manipulation;
+    }
+
+    .pachinko-aura {
+      position: absolute;
+      inset: -12px;
+      border-radius: 50%;
+      pointer-events: none;
+      transition: box-shadow 0.25s ease, opacity 0.25s ease;
+    }
+
+    .pachinko-chrome-frame {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%);
+      background: linear-gradient(135deg,
+        #f8fafc 0%,
+        #94a3b8 18%,
+        #ffffff 34%,
+        #475569 52%,
+        #e2e8f0 70%,
+        #1e293b 88%,
+        #cbd5e1 100%
+      );
+      padding: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      filter: drop-shadow(0 16px 24px rgba(0, 0, 0, 0.55));
+    }
+
+    .pachinko-gunmetal-bed {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%);
+      background: radial-gradient(circle at 50% 45%, #334155 0%, #0f172a 85%);
+      padding: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .pachinko-plunger {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%);
+      transition: transform 0.055s cubic-bezier(0.2, 0.8, 0.2, 1), filter 0.08s ease;
+      transform: translateY(0px) scale(1);
+    }
+
+    .pachinko-plunger.is-pressed {
+      transform: translateY(9px) scale(0.94);
+      filter: brightness(1.42) contrast(1.12);
+    }
+
+    .pachinko-glow-bezel {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%);
+      padding: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 50%, #ffffff 0%, #e2e8f0 55%, #94a3b8 100%);
+    }
+
+    .pachinko-ribs {
+      position: absolute;
+      inset: 0;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 255, 255, 0.48) 0deg 3deg,
+        rgba(0, 0, 0, 0.22) 3deg 6deg
+      );
+      mix-blend-mode: overlay;
+      pointer-events: none;
+    }
+
+    .pachinko-crystal-face {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      clip-path: polygon(29% 0%, 71% 0%, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0% 71%, 0% 29%);
+      background: radial-gradient(circle at 35% 28%,
+        rgba(255, 255, 255, 0.96) 0%,
+        rgba(226, 232, 240, 0.88) 38%,
+        rgba(148, 163, 184, 0.92) 78%,
+        rgba(51, 65, 85, 0.96) 100%
+      );
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    /* クリスタル天面内部アクリル層の推し透過レイヤー（エヴァ筐体ボタン役物風） */
+    .pachinko-oshi-watermark {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0.34;
+      mix-blend-mode: multiply;
+      filter: contrast(1.18) saturate(1.25);
+      transform: scale(1.06);
+      transition: opacity 0.08s ease, transform 0.08s ease, filter 0.08s ease;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .pachinko-oshi-watermark.is-flashing {
+      opacity: 0.56;
+      transform: scale(1.13);
+      filter: contrast(1.3) saturate(1.45) brightness(1.15);
+    }
+
+    .pachinko-holo-sheen {
+      position: absolute;
+      inset: -25%;
+      background: conic-gradient(
+        from 45deg,
+        rgba(255, 0, 128, 0.24),
+        rgba(255, 230, 0, 0.26),
+        rgba(0, 255, 170, 0.24),
+        rgba(0, 170, 255, 0.26),
+        rgba(213, 0, 249, 0.24),
+        rgba(255, 0, 128, 0.24)
+      );
+      mix-blend-mode: color-dodge;
+      pointer-events: none;
+      z-index: 2;
+    }
+
+    .pachinko-glitter {
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 22% 32%, rgba(255,255,255,0.95) 1px, transparent 1.6px),
+        radial-gradient(circle at 68% 24%, rgba(255,255,255,0.9) 1.2px, transparent 1.8px),
+        radial-gradient(circle at 48% 64%, rgba(255,255,255,0.95) 1px, transparent 1.6px),
+        radial-gradient(circle at 78% 72%, rgba(255,255,255,0.85) 1.2px, transparent 1.8px),
+        radial-gradient(circle at 30% 76%, rgba(255,255,255,0.9) 1px, transparent 1.6px);
+      background-size: 46px 46px;
+      opacity: 0.85;
+      pointer-events: none;
+      z-index: 3;
+    }
+
+    .pachinko-glass-dome {
+      position: absolute;
+      top: 5%;
+      left: 14%;
+      right: 14%;
+      height: 36%;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0) 100%);
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* 透過推し画像の上でも確実に読める白縁取りラベル */
+    .pachinko-label-outline {
+      text-shadow:
+        -1.5px -1.5px 0 rgba(255,255,255,0.95),
+         1.5px -1.5px 0 rgba(255,255,255,0.95),
+        -1.5px  1.5px 0 rgba(255,255,255,0.95),
+         1.5px  1.5px 0 rgba(255,255,255,0.95),
+         0px    3px   8px rgba(0,0,0,0.45);
+    }
+
+    .pachinko-bottom-badge {
+      position: absolute;
+      bottom: 3px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(180deg, #1e293b 0%, #020617 100%);
+      border: 1.5px solid #94a3b8;
+      color: #e2e8f0;
+      font-size: 9px;
+      font-weight: 900;
+      letter-spacing: 0.16em;
+      padding: 2px 12px;
+      clip-path: polygon(10% 0%, 90% 0%, 100% 100%, 0% 100%);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    /* スタート画面用の実機風パチンコスタートボタン */
+    .pachinko-start-btn {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, #a3e635 0%, #65a30d 48%, #3f6212 100%);
+      border: 3px solid #ecfccb;
+      box-shadow:
+        0 6px 0 #1a2e05,
+        0 12px 24px rgba(101, 163, 13, 0.55),
+        inset 0 2px 6px rgba(255, 255, 255, 0.75);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+    }
+    .pachinko-start-btn:active {
+      transform: translateY(5px);
+      box-shadow:
+        0 1px 0 #1a2e05,
+        0 4px 10px rgba(101, 163, 13, 0.45),
+        inset 0 2px 6px rgba(255, 255, 255, 0.5);
+    }
+
+    /* フローティングスコア演出 */
+    @keyframes floatUpFade {
+      0% {
+        opacity: 1;
+        transform: translate(-50%, 0) scale(0.8);
+      }
+      40% {
+        opacity: 1;
+        transform: translate(-50%, -34px) scale(1.22);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -74px) scale(0.95);
+      }
+    }
+    .floating-pop {
+      position: fixed;
+      pointer-events: none;
+      z-index: 45;
+      font-weight: 900;
+      animation: floatUpFade 0.55s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.75);
+    }
+
+    /* 昇格カットインバナー演出 */
+    @keyframes cutinPop {
+      0% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.55);
+      }
+      18% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1.08);
+      }
+      78% {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+      100% {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(1.15);
+      }
+    }
+    .cutin-animate {
+      animation: cutinPop 0.95s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    /* 警告トラップ枠の点滅 */
+    @keyframes trapPulse {
+      0%, 100% { transform: scale(1); box-shadow: 0 0 28px rgba(239, 68, 68, 0.85); }
+      50% { transform: scale(1.03); box-shadow: 0 0 48px rgba(239, 68, 68, 1); }
+    }
+    .trap-zone-pulse {
+      animation: trapPulse 0.28s infinite ease-in-out;
+    }
+
+    /* ============================================================ */
+    /* リザルト画面：大袈裟すぎる「ドパガキ度 ○%」激アツ演出        */
+    /* ============================================================ */
+    @keyframes dopagakiBorderFlow {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+    .dopagaki-ultra-frame {
+      background: linear-gradient(120deg, #ff007f, #ff8c00, #ffe600, #00e676, #00e5ff, #d500f9, #ff007f);
+      background-size: 300% 300%;
+      animation: dopagakiBorderFlow 2.2s ease infinite;
+      box-shadow:
+        0 0 32px rgba(255, 0, 128, 0.72),
+        0 0 64px rgba(253, 224, 71, 0.58);
+    }
+
+    @keyframes dopagakiNumberImpact {
+      0% {
+        transform: scale(0.3) rotate(-9deg);
+        opacity: 0;
+        filter: brightness(2.6);
+      }
+      55% {
+        transform: scale(1.22) rotate(2.5deg);
+        opacity: 1;
+        filter: brightness(1.45);
+      }
+      75% {
+        transform: scale(0.94) rotate(-1deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+        filter: brightness(1);
+      }
+    }
+    .dopagaki-number-slam {
+      animation: dopagakiNumberImpact 0.68s cubic-bezier(0.18, 0.89, 0.32, 1.28) forwards;
+    }
+
+    @keyframes dopagakiPulseGlow {
+      0%, 100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 14px rgba(253, 224, 71, 0.92)) drop-shadow(0 4px 0 #7f1d1d);
+      }
+      50% {
+        transform: scale(1.07);
+        filter: drop-shadow(0 0 30px rgba(255, 0, 128, 1)) drop-shadow(0 6px 0 #991b1b);
+      }
+    }
+    .dopagaki-number-pulse {
+      animation: dopagakiPulseGlow 1.1s ease-in-out infinite;
+    }
+
+    @keyframes sweepShine {
+      0% { transform: translateX(-140%) skewX(-25deg); }
+      100% { transform: translateX(260%) skewX(-25deg); }
+    }
+    .dopagaki-shine-bar {
+      animation: sweepShine 2.0s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="relative w-full h-full overflow-hidden bg-white text-slate-900">
+
+  <!-- ===================================================================== -->
+  <!-- 1. メンバー定義（MEMBERS配列）                                          -->
+  <!-- ===================================================================== -->
+  <script>
+    const MEMBERS = [
+      {
+        id: "member_1",
+        name: "琥覇ルナ",
+        color: "#ff2a85",
+        badge: "ピンク担当",
+        image: "luna.jpg"
+      },
+      {
+        id: "member_2",
+        name: "ルナ男",
+        color: "#00c6ff",
+        badge: "ブルー担当",
+        image: "lunao.jpg"
+      },
+      {
+        id: "member_3",
+        name: "小春なお",
+        color: "#ffae00",
+        badge: "イエロー担当",
+        image: "nao.jpg"
+      }
+    ];
+  </script>
+
+  <!-- ===================================================================== -->
+  <!-- 背景＆ビジュアルエフェクト層（すべて pointer-events: none で操作阻害なし） -->
+  <!-- ===================================================================== -->
+  <div id="appRoot" class="relative w-full h-full overflow-hidden">
+
+    <!-- 1. 動的背景カラー層（白→緑→青→紫→赤→金→虹へ強制昇格） -->
+    <div id="dynamicBgLayer"
+         class="fixed inset-0 z-0 pointer-events-none"
+         style="background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 65%, #cbd5e1 100%);">
+    </div>
+
+    <!-- 2. 回転サンバースト（後光）レイヤー -->
+    <div id="sunburstLayer"
+         class="fixed top-1/2 left-1/2 w-[190vmax] h-[190vmax] z-[1] pointer-events-none opacity-0 transition-opacity duration-300 sunburst-spin"
+         style="background: repeating-conic-gradient(from 0deg, rgba(255,255,255,0.34) 0deg 10deg, transparent 10deg 20deg);">
+    </div>
+
+    <!-- 3. 選択した推しの背景立ち絵レイヤー（ゲーム性能には一切影響なし） -->
+    <div id="oshiBgContainer" class="fixed inset-0 z-[2] pointer-events-none flex items-center justify-center overflow-hidden">
+      <div id="oshiBgVisual" class="w-full h-full flex items-center justify-center opacity-30 sm:opacity-35 transition-transform duration-150">
+        <!-- JSで推し画像または頭文字＋グラデーションSVGフォールバックを描画 -->
+      </div>
+    </div>
+
+    <!-- 4. 周辺ビネット＆画面フラッシュ層 -->
+    <div id="vignetteLayer"
+         class="fixed inset-0 z-[3] pointer-events-none transition-all duration-300"
+         style="background: radial-gradient(circle at center, rgba(255,255,255,0.1) 0%, rgba(15,23,42,0.16) 100%);">
+    </div>
+    <div id="screenFlashOverlay"
+         class="fixed inset-0 z-[4] pointer-events-none opacity-0 transition-opacity duration-75">
+    </div>
+
+    <!-- 5. 集中線SVGオーバーレイ -->
+    <svg id="speedLinesOverlay"
+         class="fixed inset-0 w-full h-full z-[5] pointer-events-none opacity-0 transition-opacity duration-200"
+         viewBox="0 0 100 100"
+         preserveAspectRatio="none">
+      <g stroke="rgba(255,255,255,0.72)" stroke-width="0.45">
+        <line x1="50" y1="50" x2="0" y2="0" />
+        <line x1="50" y1="50" x2="25" y2="0" />
+        <line x1="50" y1="50" x2="50" y2="0" />
+        <line x1="50" y1="50" x2="75" y2="0" />
+        <line x1="50" y1="50" x2="100" y2="0" />
+        <line x1="50" y1="50" x2="100" y2="25" />
+        <line x1="50" y1="50" x2="100" y2="50" />
+        <line x1="50" y1="50" x2="100" y2="75" />
+        <line x1="50" y1="50" x2="100" y2="100" />
+        <line x1="50" y1="50" x2="75" y2="100" />
+        <line x1="50" y1="50" x2="50" y2="100" />
+        <line x1="50" y1="50" x2="25" y2="100" />
+        <line x1="50" y1="50" x2="0" y2="100" />
+        <line x1="50" y1="50" x2="0" y2="75" />
+        <line x1="50" y1="50" x2="0" y2="50" />
+        <line x1="50" y1="50" x2="0" y2="25" />
+      </g>
+    </svg>
+
+    <!-- 6. パーティクル演出用フルスクリーンCanvas -->
+    <canvas id="particleCanvas" class="fixed inset-0 z-[25] pointer-events-none"></canvas>
+
+    <!-- 7. 昇格カットイン演出テキスト（pointer-events: none） -->
+    <div id="zoneCutinBanner"
+         class="fixed top-[23%] left-1/2 -translate-x-1/2 -translate-y-1/2 z-[35] pointer-events-none hidden">
+      <div id="zoneCutinText"
+           class="whitespace-nowrap px-6 py-2 rounded-full bg-slate-950/90 text-white border-2 border-yellow-300 text-lg sm:text-2xl font-black tracking-wider shadow-2xl">
+        🔥 ゾーン昇格！！ 🔥
+      </div>
+    </div>
+
+    <!-- 8. 管理者用リザルト確認ホットスポット（左上隅 80px × 80px の透明エリア） -->
+    <div id="adminSecretCorner"
+         class="fixed top-0 left-0 w-20 h-20 z-[60]"
+         aria-hidden="true"></div>
+
+    <!-- 9. トースト通知 -->
+    <div id="toastMessage"
+         class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[55] pointer-events-none opacity-0 transition-opacity duration-200 bg-slate-950 text-lime-300 border border-lime-400/60 px-5 py-2.5 rounded-full text-xs sm:text-sm font-black shadow-2xl whitespace-nowrap">
+      コピーしました！
+    </div>
+
+    <!-- =================================================================== -->
+    <!-- 2. スタート画面（推し選択＆実機風PUSH TO STARTボタン）              -->
+    <!-- =================================================================== -->
+    <main id="selectScreen" class="relative z-20 w-full max-w-lg mx-auto h-full flex flex-col justify-between px-4 py-5 sm:py-8">
+      <!-- タイトルヘッダー -->
+      <div class="text-center bg-white/90 backdrop-blur-md border border-slate-200 rounded-3xl p-4 shadow-lg">
+        <div class="inline-block px-3.5 py-1 rounded-full bg-slate-900 text-lime-300 text-xs font-extrabold tracking-widest mb-1.5">
+          ⚡ 30 SECONDS TAP CHALLENGE ⚡
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-black tracking-tight text-slate-900">
+          ドパガキ連打☆推しフェス！
+        </h1>
+        <p class="text-xs sm:text-sm text-slate-600 font-bold mt-1">
+          推しを選んで30秒連打！<span class="text-slate-400 text-xs">（※背景にいるだけで性能への影響なし）</span>
+        </p>
+      </div>
+
+      <!-- 3カラム横並び推しメンバー選択グリッド -->
+      <div class="my-auto py-3">
+        <div class="text-xs font-extrabold text-slate-800 bg-white/85 backdrop-blur-sm px-3.5 py-1.5 rounded-full tracking-wider mb-2.5 flex items-center justify-between shadow-sm">
+          <span>▼ 推しメンバーを選択</span>
+          <span id="selectedBadge" class="text-pink-600">選択中: -</span>
+        </div>
+        <div id="memberGrid" class="grid grid-cols-3 gap-2.5 sm:gap-3.5">
+          <!-- JSでMEMBERS配列から3人横並びカードを生成 -->
+        </div>
+      </div>
+
+      <!-- ルール要約＆実機パチンコ風スタートボタン -->
+      <div class="space-y-3.5">
+        <div class="bg-white/90 backdrop-blur-md border border-slate-200 rounded-2xl p-3 text-xs text-slate-700 flex items-center justify-around text-center shadow-md">
+          <div>
+            <div class="text-emerald-600 font-black text-sm">30.00秒</div>
+            <div>ひたすら連打！</div>
+          </div>
+          <div class="h-6 w-px bg-slate-300"></div>
+          <div>
+            <div class="text-red-600 font-black text-sm">1秒消失トラップ</div>
+            <div>消えたら押すな (-30pt)</div>
+          </div>
+          <div class="h-6 w-px bg-slate-300"></div>
+          <div>
+            <div class="text-pink-600 font-black text-sm">ドパガキ度</div>
+            <div>誤爆率で診断</div>
+          </div>
+        </div>
+
+        <button id="startBtn"
+                type="button"
+                class="pachinko-start-btn w-full py-4 rounded-2xl font-black text-xl sm:text-2xl tracking-wider text-slate-950 cursor-pointer flex items-center justify-center gap-2">
+          <span class="inline-block w-3.5 h-3.5 rounded-full bg-white shadow-[0_0_10px_#ffffff]"></span>
+          <span>PUSH TO START（30秒連打）</span>
+        </button>
+      </div>
+    </main>
+
+    <!-- =================================================================== -->
+    <!-- 3. プレイ画面（30秒連打＆実機パチンコボタン＆消失トラップ）          -->
+    <!-- =================================================================== -->
+    <section id="playScreen" class="hidden relative z-20 w-full max-w-lg mx-auto h-full flex flex-col justify-between px-4 py-4 sm:py-6">
+      
+      <!-- 上部HUD：推しタグ＋「残り時間（30.00秒）」と「SCORE」のみ -->
+      <div class="w-full space-y-2.5">
+        <div class="flex items-center justify-between text-xs font-extrabold">
+          <div class="flex items-center gap-2 bg-slate-950/85 text-white border border-white/20 px-3 py-1 rounded-full shadow-md">
+            <span id="hudOshiDot" class="w-2.5 h-2.5 rounded-full"></span>
+            <span id="hudOshiName">推し名</span>
+            <span class="text-slate-400 text-[10px]">背景見守り中</span>
+          </div>
+          <div id="comboBadge" class="bg-slate-950/85 text-lime-300 border border-lime-400/40 px-3 py-1 rounded-full shadow-md font-digital">
+            0 COMBO
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <!-- 残り時間（30.00秒カウントダウン） -->
+          <div class="bg-slate-950/85 backdrop-blur-md border border-white/25 rounded-2xl p-2.5 text-center shadow-lg">
+            <div class="text-[11px] font-extrabold text-slate-300 tracking-wider">残り時間</div>
+            <div class="font-digital text-3xl sm:text-4xl font-black text-white mt-0.5">
+              <span id="timerDisplay">30.00</span><span class="text-sm ml-0.5 text-slate-300">秒</span>
+            </div>
+          </div>
+          <!-- 現在のスコア（SCORE） -->
+          <div id="scoreCard" class="bg-slate-950/85 backdrop-blur-md border-2 border-white/40 rounded-2xl p-2.5 text-center shadow-lg transition-colors duration-200">
+            <div class="text-[11px] font-extrabold text-slate-300 tracking-wider">SCORE</div>
+            <div id="scoreDisplay" class="font-digital text-3xl sm:text-4xl font-black text-white mt-0.5">0</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 中央エリア：実機風パチンコ・インパクトボタン＆1秒消失トラップゾーン -->
+      <div class="relative flex flex-col items-center justify-center my-auto">
+        <div class="relative flex items-center justify-center" style="width: min(76vw, 300px); height: min(76vw, 300px);">
+          
+          <!-- 通常時：重厚な八角形クロームメッキ＋リブ発光クリアベゼル＋推し透過クリスタル天面 -->
+          <div id="pachinkoButtonUnit" class="pachinko-unit" role="button" tabindex="0" aria-label="パチンコ連打ボタン">
+            <div id="pachinkoAura" class="pachinko-aura"></div>
+            <div class="pachinko-chrome-frame">
+              <div class="pachinko-gunmetal-bed">
+                <div id="pachinkoPlunger" class="pachinko-plunger">
+                  <div id="pachinkoGlowBezel" class="pachinko-glow-bezel">
+                    <div class="pachinko-ribs"></div>
+                    <div class="pachinko-crystal-face">
+                      <!-- 選択した推しの画像をクリスタル天面内部に薄く透過埋め込み -->
+                      <div id="pachinkoOshiWatermark" class="pachinko-oshi-watermark"></div>
+                      <div class="pachinko-holo-sheen"></div>
+                      <div class="pachinko-glitter"></div>
+                      <div class="pachinko-glass-dome"></div>
+                      <span class="pachinko-label-outline relative z-10 text-xs sm:text-sm font-black tracking-[0.22em] text-slate-800">
+                        CHANCE
+                      </span>
+                      <span class="pachinko-label-outline relative z-10 text-3xl sm:text-4xl font-black tracking-wider text-slate-950 mt-0.5">
+                        PUSH!!
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="pachinko-bottom-badge">▼ IMPACT ▼</div>
+          </div>
+
+          <!-- トラップ出現時（1.0秒間だけ表示）：赤い警告トラップゾーン -->
+          <div id="trapWarningZone"
+               style="display: none; pointer-events: none;"
+               class="absolute inset-0 rounded-full bg-red-950/95 border-4 border-dashed border-red-500 flex flex-col items-center justify-center text-center p-4 cursor-pointer trap-zone-pulse">
+            <div class="text-4xl sm:text-5xl mb-1">🚫</div>
+            <div class="text-2xl sm:text-3xl font-black text-red-400 tracking-wider drop-shadow">
+              押すな!!
+            </div>
+            <div class="mt-1 px-3 py-0.5 rounded-full bg-red-600 text-white text-xs sm:text-sm font-black tracking-widest">
+              TRAP!! (-30pt)
+            </div>
+          </div>
+
+        </div>
+
+        <!-- 下部ワンポイントガイド -->
+        <div class="mt-3">
+          <span id="playBottomHint" class="text-xs text-white font-extrabold bg-slate-950/80 px-4 py-1.5 rounded-full border border-white/20 shadow">
+            30秒間ひたすら連打！消えたら絶対に押すな！
+          </span>
+        </div>
+      </div>
+
+      <!-- 最下部：シンプルな残り時間バー -->
+      <div class="w-full">
+        <div class="w-full h-2.5 bg-slate-950/75 rounded-full overflow-hidden border border-white/30 p-0.5">
+          <div id="timeProgressBar"
+               class="h-full rounded-full bg-gradient-to-r from-lime-400 via-yellow-300 to-pink-500 transition-all duration-75"
+               style="width: 100%;">
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 5. リザルト画面（超ド派手「ドパガキ度 ○%」主役レイアウト）            -->
+    <!-- =================================================================== -->
+    <section id="resultScreen" class="hidden relative z-20 w-full max-w-lg mx-auto h-full flex flex-col justify-between px-4 py-3.5 sm:py-5">
+      
+      <!-- 1. コンパクト上部ヘッダー：タイトル＆選んだ推しミニアイコン・名前バッジのみ（セリフなし） -->
+      <div class="flex items-center justify-between bg-slate-950/90 backdrop-blur-md border border-white/20 rounded-2xl px-3.5 py-2 shadow-xl text-white">
+        <div>
+          <div id="resultTopBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-gradient-to-r from-pink-500 via-yellow-300 to-cyan-400 text-slate-950 text-[10px] font-black tracking-widest">
+            ⚡ 30 SECONDS TIME UP! ⚡
+          </div>
+          <h2 class="text-base sm:text-xl font-black tracking-tight mt-0.5">
+            脳汁連打リザルト
+          </h2>
+        </div>
+
+        <!-- 選んだ推しのミニアイコン＋名前バッジのみ -->
+        <div class="flex items-center gap-2 bg-white/10 border border-white/20 rounded-xl px-2.5 py-1.5">
+          <div id="resOshiMiniAvatar" class="w-8 h-8 rounded-full overflow-hidden flex-shrink-0"></div>
+          <div class="text-right">
+            <div class="text-[9px] font-extrabold text-slate-400 leading-none">PUSHING</div>
+            <div id="resOshiName" class="text-xs sm:text-sm font-black text-white leading-tight mt-0.5">推し名</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. 画面の主役：パチンコ大当たり確定レベル「ドパガキ度 ○%」メガパネル -->
+      <div class="dopagaki-ultra-frame rounded-[28px] p-1.5 sm:p-2 my-auto">
+        <div class="relative overflow-hidden rounded-[22px] bg-gradient-to-b from-slate-950 via-purple-950/95 to-slate-950 px-4 py-4 sm:px-6 sm:py-5 text-center text-white">
+          
+          <!-- 背景の回転後光＆斜めフラッシュ光沢 -->
+          <div class="absolute top-1/2 left-1/2 w-[155%] h-[155%] pointer-events-none opacity-25 sunburst-spin"
+               style="background: repeating-conic-gradient(from 0deg, #fde047 0deg 12deg, transparent 12deg 24deg);">
+          </div>
+          <div class="dopagaki-shine-bar absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none"></div>
+
+          <!-- 上部激アツ警告帯 -->
+          <div class="relative z-10 inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-gradient-to-r from-red-600 via-pink-600 to-amber-500 border border-yellow-300 shadow-[0_0_20px_rgba(255,0,128,0.85)]">
+            <span class="text-xs sm:text-sm font-black tracking-[0.18em] text-white drop-shadow">
+              ⚡ 大当たり確定レベル診断 ⚡
+            </span>
+          </div>
+
+          <!-- ラベル見出し -->
+          <div class="relative z-10 mt-2 text-base sm:text-xl font-black tracking-[0.2em] text-yellow-300 drop-shadow-[0_2px_8px_rgba(250,204,21,0.8)]">
+            あなたのドパガキ度
+          </div>
+
+          <!-- 超特大イタリック「○%」メガ数値表示（叩きつけバウンドアニメーション） -->
+          <div id="dopagakiMegaWrap" class="relative z-10 my-1 flex items-baseline justify-center">
+            <span id="dopagakiPercent"
+                  class="dopagaki-number-pulse font-digital font-black italic tracking-tighter leading-none bg-gradient-to-b from-white via-yellow-300 via-orange-400 to-rose-600 bg-clip-text text-transparent"
+                  style="font-size: clamp(4.8rem, 22vw, 7.8rem);">
+              0
+            </span>
+            <span class="font-digital font-black italic text-4xl sm:text-5xl ml-1 bg-gradient-to-b from-yellow-200 to-pink-500 bg-clip-text text-transparent drop-shadow-[0_0_12px_rgba(255,230,0,0.9)]">
+              %
+            </span>
+          </div>
+
+          <!-- 極太ネオンメーターバー -->
+          <div class="relative z-10 w-full h-4 sm:h-5 bg-black/80 rounded-full overflow-hidden border-2 border-yellow-300/80 p-0.5 shadow-[inset_0_2px_8px_rgba(0,0,0,0.9)]">
+            <div id="dopagakiGaugeBar"
+                 class="h-full rounded-full bg-gradient-to-r from-lime-400 via-yellow-300 via-orange-500 to-pink-600 transition-all duration-700 shadow-[0_0_16px_rgba(253,224,71,0.95)]"
+                 style="width: 0%;">
+            </div>
+          </div>
+
+          <!-- ド派手な診断ランクバッジ＆解説 -->
+          <div class="relative z-10 mt-3 bg-black/65 border-2 border-yellow-300/70 rounded-2xl px-3.5 py-2 shadow-xl">
+            <div id="dopagakiRankLabel" class="text-base sm:text-xl font-black tracking-wide bg-gradient-to-r from-yellow-200 via-amber-300 to-pink-400 bg-clip-text text-transparent">
+              🧠 鋼の理性・完全見切りマスター
+            </div>
+            <p id="dopagakiComment" class="mt-0.5 text-xs sm:text-sm font-bold text-slate-200 leading-snug">
+              トラップを完璧に見切った！脳汁に溺れない鋼の理性。
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. 戦績内訳（最終スコア・総タップ数・トラップ誤爆回数・減点合計） -->
+      <div class="grid grid-cols-4 gap-1.5 text-center bg-slate-950/90 backdrop-blur-md border border-white/20 rounded-2xl p-2 text-white shadow-lg">
+        <div class="bg-white/5 rounded-xl py-1.5 px-1">
+          <div class="text-[9px] sm:text-[10px] font-extrabold text-slate-400">最終スコア</div>
+          <div id="resFinalScore" class="font-digital text-lg sm:text-xl font-black text-lime-300 mt-0.5">0</div>
+        </div>
+        <div class="bg-white/5 rounded-xl py-1.5 px-1">
+          <div class="text-[9px] sm:text-[10px] font-extrabold text-slate-400">総タップ数</div>
+          <div id="resTotalTaps" class="font-digital text-lg sm:text-xl font-black text-cyan-300 mt-0.5">0</div>
+        </div>
+        <div class="bg-red-950/50 border border-red-500/35 rounded-xl py-1.5 px-1">
+          <div class="text-[9px] sm:text-[10px] font-extrabold text-red-300">誤爆回数</div>
+          <div id="resTrapHits" class="font-digital text-lg sm:text-xl font-black text-red-400 mt-0.5">0回</div>
+        </div>
+        <div class="bg-red-950/50 border border-red-500/35 rounded-xl py-1.5 px-1">
+          <div class="text-[9px] sm:text-[10px] font-extrabold text-red-300">減点合計</div>
+          <div id="resPenaltyTotal" class="font-digital text-lg sm:text-xl font-black text-rose-400 mt-0.5">0pt</div>
+        </div>
+      </div>
+
+      <!-- 4. アクションボタン（もう一回脳汁を出す・推しを変えに行く・SNSシェア文コピー） -->
+      <div class="space-y-2 mt-2">
+        <button id="retrySameOshiBtn"
+                type="button"
+                class="w-full py-3 rounded-2xl font-black text-base sm:text-lg text-slate-950 bg-gradient-to-r from-lime-300 via-yellow-300 to-amber-400 shadow-[0_6px_20px_rgba(250,204,21,0.45)] hover:brightness-105 active:scale-95 transition-all cursor-pointer">
+          ⚡ もう一回脳汁を出す
+        </button>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="changeOshiBtn"
+                  type="button"
+                  class="py-2.5 rounded-2xl font-black text-xs sm:text-sm text-white bg-slate-900 border-2 border-white/30 shadow-lg hover:bg-slate-800 active:scale-95 transition-all cursor-pointer">
+            💖 推しを変えに行く
+          </button>
+          <button id="shareCopyBtn"
+                  type="button"
+                  class="py-2.5 rounded-2xl font-black text-xs sm:text-sm text-slate-950 bg-gradient-to-r from-cyan-300 to-pink-300 shadow-lg hover:brightness-105 active:scale-95 transition-all cursor-pointer">
+            📋 SNSシェア文コピー
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- ゲームロジック＆Web Audio サウンドエンジン＆パーティクル演出            -->
+  <!-- ===================================================================== -->
+  <script>
+    // =========================================================================
+    // 1. 時間経過による7段階カラー昇格スケジュール（30.00秒 -> 0.00秒）
+    // =========================================================================
+    const TIME_ZONES = [
+      {
+        level: 0,
+        key: "WHITE",
+        cutinText: "",
+        minRemaining: 26.0,
+        bgStyle: "radial-gradient(circle at center, #ffffff 0%, #f1f5f9 65%, #cbd5e1 100%)",
+        vignette: "radial-gradient(circle at center, rgba(255,255,255,0.12) 0%, rgba(15,23,42,0.18) 100%)",
+        bezelBg: "radial-gradient(circle at 50% 50%, #ffffff 0%, #e2e8f0 55%, #94a3b8 100%)",
+        auraShadow: "0 0 26px rgba(255, 255, 255, 0.85)",
+        shakeClass: "shake-1",
+        flashColor: "rgba(255, 255, 255, 0.32)",
+        speedLineOpacity: 0,
+        sunburstOpacity: 0,
+        pitchBoost: 0,
+        vibrateMs: 0,
+        particles: ["#ffffff", "#cbd5e1", "#94a3b8"]
+      },
+      {
+        level: 1,
+        key: "GREEN",
+        cutinText: "💚 グリーンオーラ覚醒！ 💚",
+        minRemaining: 22.0,
+        bgStyle: "radial-gradient(circle at center, #a7f3d0 0%, #10b981 58%, #064e3b 100%)",
+        vignette: "radial-gradient(circle at center, rgba(255,255,255,0.06) 0%, rgba(2,44,34,0.42) 100%)",
+        bezelBg: "radial-gradient(circle at 50% 50%, #ccff90 0%, #76ff03 50%, #00c853 100%)",
+        auraShadow: "0 0 50px rgba(118, 255, 3, 0.9)",
+        shakeClass: "shake-1",
+        flashColor: "rgba(118, 255, 3, 0.28)",
+        speedLineOpacity: 0.16,
+        sunburstOpacity: 0,
+        pitchBoost: 80,
+        vibrateMs: 12,
+        particles: ["#76ff03", "#ccff90", "#10b981", "#ffffff"]
+      },
+      {
+        level: 2,
+        key: "BLUE",
+        cutinText: "💙 サイバーブルー昇格！ 💙",
+        minRemaining: 18.0,
+        bgStyle: "radial-gradient(circle at center, #7dd3fc 0%, #0284c7 55%, #0c192e 100%)",
+        vignette: "radial-gradient(circle at center, rgba(0,0,0,0.08) 0%, rgba(8,20,48,0.52) 100%)",
+        bezelBg: "radial-gradient(circle at 50% 50%, #bae6fd 0%, #00e5ff 48%, #0284c7 100%)",
+        auraShadow: "0 0 68px rgba(0, 229, 255, 0.95)",
+        shakeClass: "shake-2",
+        flashColor: "rgba(0, 229, 255, 0.3)",
+        speedLineOpacity: 0.34,
+        sunburstOpacity: 0,
+        pitchBoost: 170,
+        vibrateMs: 18,
+        particles: ["#00e5ff", "#38bdf8", "#bae6fd", "#ffffff"]
+      },
+      {
+        level: 3,
+        key: "PURPLE",
+        cutinText: "💜 バイオレットゾーン突入！！ 💜",
+        minRemaining: 13.0,
+        bgStyle: "radial-gradient(circle at center, #d8b4fe 0%, #7e22ce 55%, #1e0736 100%)",
+        vignette: "radial-gradient(circle at center, rgba(0,0,0,0.1) 0%, rgba(20,4,40,0.6) 100%)",
+        bezelBg: "radial-gradient(circle at 50% 50%, #f3e8ff 0%, #d500f9 50%, #6b21a8 100%)",
+        auraShadow: "0 0 85px rgba(213, 0, 249, 0.98)",
+        shakeClass: "shake-2",
+        flashColor: "rgba(213, 0, 249, 0.34)",
+        speedLineOpacity: 0.55,
+        sunburstOpacity: 0.38,
+        pitchBoost: 280,
+        vibrateMs: 25,
+        particles: ["#e879f9", "#d500f9", "#f3e8ff", "#38bdf8"]
+      },
+      {
+        level: 4,
+        key: "RED",
+        cutinText: "🔥 激アツ・クリムゾンレッド！！ 🔥",
+        minRemaining: 8.0,
+        bgStyle: "radial-gradient(circle at center, #f87171 0%, #dc2626 55%, #3b0404 100%)",
+        vignette: "radial-gradient(circle at center, rgba(0,0,0,0.1) 0%, rgba(45,4,4,0.62) 100%)",
+        bezelBg: "radial-gradient(circle at 50% 50%, #fecaca 0%, #ff1744 48%, #991b1b 100%)",
+        auraShadow: "0 0 100px rgba(255, 23, 68, 1)",
+        shakeClass: "shake-3",
+        flashColor: "rgba(255, 23, 68, 0.4)",
+        speedLineOpacity: 0.85,
+        sunburstOpacity: 0.65,
+        pitchBoost: 400,
+        vibrateMs: 36,
+        particles: ["#ff1744", "#fb923c", "#facc15", "#ffffff"]
+      },
+      {
+        level: 5,
+        key: "GOLD",
+        cutinText: "👑 超激アツ・ゴッドゴールド降臨！！ 👑",
+        minRemaining: 3.5,
+        bgStyle: "radial-gradient(circle at center, #fef08a 0%, #eab308 52%, #713f12 100%)",
+        vignette: "radial-gradient(circle at center, rgba(255,255,255,0.08) 0%, rgba(66,32,6,0.55) 100%)",
+        bezelBg: "radial-gradient(circle at 50% 50%, #ffffff 0%, #fde047 45%, #ca8a04 100%)",
+        auraShadow: "0 0 120px rgba(253, 224, 71, 1)",
+        shakeClass: "shake-3",
+        flashColor: "rgba(253, 224, 71, 0.46)",
+        speedLineOpacity: 0.94,
+        sunburstOpacity: 0.92,
+        pitchBoost: 530,
+        vibrateMs: 48,
+        particles: ["#fde047", "#facc15", "#ffffff", "#fb923c"]
+      },
+      {
+        level: 6,
+        key: "RAINBOW",
+        cutinText: "🌈 神域レインボー突入！！ 🌈",
+        minRemaining: -1.0,
+        bgStyle: "radial-gradient(circle at center, #ff007f 0%, #ffe600 35%, #00e676 70%, #00b0ff 100%)",
+        vignette: "radial-gradient(circle at center, rgba(255,255,255,0.05) 0%, rgba(15,23,42,0.4) 100%)",
+        bezelBg: "conic-gradient(from 0deg, #ff0080, #ff8c00, #ffe600, #00e676, #00b0ff, #d500f9, #ff0080)",
+        auraShadow: "0 0 140px rgba(255, 255, 255, 1)",
+        shakeClass: "shake-4",
+        flashColor: "rgba(255, 255, 255, 0.54)",
+        speedLineOpacity: 1,
+        sunburstOpacity: 1,
+        pitchBoost: 690,
+        vibrateMs: 65,
+        particles: ["#ff0080", "#ffe600", "#00e676", "#00b0ff", "#d500f9", "#ffffff"]
+      }
+    ];
+
+    const GAME_DURATION = 30.0;
+    const TRAP_PENALTY = 30;
+    const TRAP_DURATION_MS = 1000;
+
+    let selectedMember = MEMBERS[0];
+    let isPlaying = false;
+    let score = 0;
+    let validTaps = 0;
+    let combo = 0;
+    let trapHits = 0;
+    let currentZoneIndex = 0;
+    let isTrapActive = false;
+
+    let gameStartTime = 0;
+    let mainLoopTimer = null;
+    let trapScheduleTimers = [];
+    let trapRestoreTimer = null;
+    let cutinHideTimer = null;
+    let recentTapTimestamps = [];
+    let latestShareText = "";
+    let adminTapTimestamps = [];
+
+    // =========================================================================
+    // 2. Web Audio API パチンコ打鍵音＆脳汁サウンドエンジン
+    // =========================================================================
+    let audioCtx = null;
+
+    function ensureAudioContext() {
+      try {
+        if (!audioCtx) {
+          const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+          if (AudioContextClass) {
+            audioCtx = new AudioContextClass();
+          }
+        }
+        if (audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+      } catch (e) {}
+    }
+
+    function playPachinkoHitSound(cps, zoneLevel) {
+      ensureAudioContext();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+
+        // パチンコ筐体特有のメカ打鍵音（「カコンッ！」）
+        const mechOsc = audioCtx.createOscillator();
+        const mechGain = audioCtx.createGain();
+        mechOsc.type = 'triangle';
+        mechOsc.frequency.setValueAtTime(220, now);
+        mechOsc.frequency.exponentialRampToValueAtTime(55, now + 0.045);
+        mechGain.gain.setValueAtTime(0.24, now);
+        mechGain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        mechOsc.connect(mechGain);
+        mechGain.connect(audioCtx.destination);
+        mechOsc.start(now);
+        mechOsc.stop(now + 0.055);
+
+        // 連打速度（CPS）＆ゾーンに応じてピッチが上がる快感電子音
+        const baseFreq = 320 + Math.min(cps * 38, 420) + TIME_ZONES[zoneLevel].pitchBoost;
+        const synthOsc = audioCtx.createOscillator();
+        const synthGain = audioCtx.createGain();
+        synthOsc.type = zoneLevel >= 5 ? 'sawtooth' : 'sine';
+        synthOsc.frequency.setValueAtTime(baseFreq, now);
+        synthOsc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.08);
+        synthGain.gain.setValueAtTime(0.14, now);
+        synthGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        synthOsc.connect(synthGain);
+        synthGain.connect(audioCtx.destination);
+        synthOsc.start(now);
+        synthOsc.stop(now + 0.095);
+      } catch (e) {}
+    }
+
+    function playZoneUpgradeSound(zoneLevel) {
+      ensureAudioContext();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        if (zoneLevel === 6) {
+          // 虹突入時のパチンコ「キュイン！キュイン！」音
+          [0, 0.14].forEach((offset) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(980, now + offset);
+            osc.frequency.exponentialRampToValueAtTime(2650, now + offset + 0.11);
+            gain.gain.setValueAtTime(0.22, now + offset);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.13);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + offset);
+            osc.stop(now + offset + 0.14);
+          });
+        } else {
+          // 昇格ファンファーレ
+          const notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq + zoneLevel * 45, now + idx * 0.045);
+            gain.gain.setValueAtTime(0.18, now + idx * 0.045);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.16);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.045);
+            osc.stop(now + idx * 0.045 + 0.17);
+          });
+        }
+      } catch (e) {}
+    }
+
+    function playTrapBuzzerSound() {
+      ensureAudioContext();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(145, now);
+        osc.frequency.linearRampToValueAtTime(85, now + 0.28);
+        gain.gain.setValueAtTime(0.32, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.31);
+      } catch (e) {}
+    }
+
+    function playResultFanfare(trapHitsCount) {
+      ensureAudioContext();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const notes = trapHitsCount >= 2
+          ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
+          : [440, 554.37, 659.25, 880];
+        notes.forEach((freq, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.16, now + idx * 0.06);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.06 + 0.28);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.3);
+        });
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 3. Canvas パーティクルシステム
+    // =========================================================================
+    const canvas = document.getElementById('particleCanvas');
+    const ctx = canvas.getContext('2d');
+    let particles = [];
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    function spawnParticles(x, y, colors, count = 14) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.5;
+        const speed = 4 + Math.random() * 9;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed - 2,
+          size: 4 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          alpha: 1,
+          decay: 0.024 + Math.random() * 0.02
+        });
+      }
+    }
+
+    function animateParticles() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const p = particles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.25;
+        p.alpha -= p.decay;
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
+        ctx.save();
+        ctx.globalAlpha = p.alpha;
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+      requestAnimationFrame(animateParticles);
+    }
+    animateParticles();
+
+    // =========================================================================
+    // 4. 推しメンバー描画（画像ファイル or 頭文字＋グラデーションSVGフォールバック）
+    // =========================================================================
+    function createMemberAvatarHTML(member, mode = 'card') {
+      let sizeClass = "w-14 h-14 sm:w-20 sm:h-20";
+      let shapeClass = "rounded-full";
+      if (mode === 'bg') {
+        sizeClass = "w-[82vmin] h-[82vmin] max-w-[540px] max-h-[540px]";
+      } else if (mode === 'mini' || mode === 'button') {
+        sizeClass = "w-full h-full";
+        if (mode === 'button') shapeClass = "";
+      }
+
+      const initialChar = member.name.charAt(0);
+      const gradId = `grad_${member.id}_${mode}`;
+      const fallbackSvg = `
+        <svg viewBox="0 0 200 200" class="w-full h-full">
+          <defs>
+            <radialGradient id="${gradId}" cx="50%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#ffffff" />
+              <stop offset="55%" stop-color="${member.color}" />
+              <stop offset="100%" stop-color="#0f172a" />
+            </radialGradient>
+          </defs>
+          <circle cx="100" cy="100" r="94" fill="url(#${gradId})" stroke="#ffffff" stroke-width="5" />
+          <text x="100" y="116" text-anchor="middle" fill="#ffffff" font-size="72" font-weight="900" style="text-shadow: 0 3px 10px rgba(0,0,0,0.45);">${initialChar}</text>
+          ${mode === 'card' || mode === 'bg' ? `<text x="100" y="172" text-anchor="middle" fill="#ffffff" font-size="18" font-weight="900">${member.name}</text>` : ''}
+        </svg>
+      `;
+
+      if (member.image && member.image.trim() !== "") {
+        return `
+          <div class="${sizeClass} relative flex items-center justify-center overflow-hidden ${shapeClass}">
+            <img src="${member.image}"
+                 alt="${member.name}"
+                 class="w-full h-full object-cover ${shapeClass}"
+                 onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" />
+            <div style="display:none;" class="w-full h-full">${fallbackSvg}</div>
+          </div>
+        `;
+      }
+
+      return `<div class="${sizeClass} flex items-center justify-center">${fallbackSvg}</div>`;
+    }
+
+    function updateBackgroundOshiVisual() {
+      const container = document.getElementById('oshiBgVisual');
+      container.innerHTML = createMemberAvatarHTML(selectedMember, 'bg');
+
+      // パチンコボタンのクリスタル天面内部にも選択キャラを薄く透過埋め込み
+      const watermarkContainer = document.getElementById('pachinkoOshiWatermark');
+      if (watermarkContainer) {
+        watermarkContainer.innerHTML = createMemberAvatarHTML(selectedMember, 'button');
+      }
+
+      document.getElementById('selectedBadge').textContent = `選択中: ${selectedMember.name}`;
+      document.getElementById('selectedBadge').style.color = selectedMember.color;
+    }
+
+    function renderMemberCards() {
+      const grid = document.getElementById('memberGrid');
+      grid.innerHTML = '';
+
+      MEMBERS.forEach((member) => {
+        const isSelected = member.id === selectedMember.id;
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = `relative flex flex-col items-center p-2.5 sm:p-3 rounded-2xl transition-all cursor-pointer border-2 ${
+          isSelected
+            ? 'bg-white border-slate-900 shadow-[0_0_0_3px_#a3e635,0_10px_20px_rgba(0,0,0,0.18)] scale-[1.03]'
+            : 'bg-white/85 border-slate-200 hover:bg-white shadow-md'
+        }`;
+
+        card.innerHTML = `
+          ${isSelected ? '<span class="absolute -top-2.5 right-1.5 bg-slate-900 text-lime-300 text-[9px] sm:text-[10px] font-black px-2 py-0.5 rounded-full shadow">PUSHING!</span>' : ''}
+          ${createMemberAvatarHTML(member, 'card')}
+          <div class="mt-2 text-xs sm:text-base font-black text-slate-900 truncate max-w-full">${member.name}</div>
+          <div class="mt-1 text-[10px] sm:text-[11px] font-extrabold px-2 py-0.5 rounded-full text-white" style="background-color: ${member.color};">
+            ${member.badge}
+          </div>
+        `;
+
+        card.addEventListener('pointerdown', (e) => {
+          e.preventDefault();
+          selectedMember = member;
+          renderMemberCards();
+          updateBackgroundOshiVisual();
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    // =========================================================================
+    // 5. 7段階カラー昇格演出の適用（白→緑→青→紫→赤→金→虹）
+    // =========================================================================
+    function applyColorZone(zone, withEffects = true) {
+      currentZoneIndex = zone.level;
+
+      document.getElementById('dynamicBgLayer').style.background = zone.bgStyle;
+      document.getElementById('vignetteLayer').style.background = zone.vignette;
+      document.getElementById('pachinkoGlowBezel').style.background = zone.bezelBg;
+      document.getElementById('pachinkoAura').style.boxShadow = zone.auraShadow;
+      document.getElementById('speedLinesOverlay').style.opacity = String(zone.speedLineOpacity);
+      document.getElementById('sunburstLayer').style.opacity = String(zone.sunburstOpacity);
+
+      if (withEffects && zone.cutinText) {
+        playZoneUpgradeSound(zone.level);
+        triggerScreenFlash(zone.flashColor);
+
+        const banner = document.getElementById('zoneCutinBanner');
+        const textEl = document.getElementById('zoneCutinText');
+        textEl.textContent = zone.cutinText;
+        banner.classList.remove('hidden', 'cutin-animate');
+        void banner.offsetWidth;
+        banner.classList.add('cutin-animate');
+
+        clearTimeout(cutinHideTimer);
+        cutinHideTimer = setTimeout(() => {
+          banner.classList.add('hidden');
+        }, 950);
+      }
+    }
+
+    function triggerScreenFlash(color) {
+      const overlay = document.getElementById('screenFlashOverlay');
+      overlay.style.backgroundColor = color;
+      overlay.style.opacity = '1';
+      setTimeout(() => {
+        overlay.style.opacity = '0';
+      }, 95);
+    }
+
+    function triggerScreenShake(shakeClass) {
+      const root = document.getElementById('appRoot');
+      root.classList.remove('shake-1', 'shake-2', 'shake-3', 'shake-4', 'trap-shake-active');
+      void root.offsetWidth;
+      root.classList.add(shakeClass);
+    }
+
+    function showFloatingPopup(x, y, text, colorClass = 'text-yellow-300') {
+      const el = document.createElement('div');
+      el.className = `floating-pop text-xl sm:text-2xl ${colorClass}`;
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      el.textContent = text;
+      document.body.appendChild(el);
+      setTimeout(() => el.remove(), 580);
+    }
+
+    // =========================================================================
+    // 6. 1.0秒間のボタン消失トラップ制御
+    // =========================================================================
+    function scheduleTraps() {
+      clearTrapTimers();
+      const trapCount = 4 + Math.floor(Math.random() * 2);
+      const triggerSeconds = [];
+      let cursor = 3.6 + Math.random() * 1.8;
+
+      for (let i = 0; i < trapCount; i++) {
+        if (cursor < 27.5) {
+          triggerSeconds.push(cursor);
+          cursor += 4.3 + Math.random() * 1.8;
+        }
+      }
+
+      triggerSeconds.forEach((sec) => {
+        const timerId = setTimeout(() => {
+          if (isPlaying) activateTrapForOneSecond();
+        }, sec * 1000);
+        trapScheduleTimers.push(timerId);
+      });
+    }
+
+    function activateTrapForOneSecond() {
+      if (!isPlaying || isTrapActive) return;
+      isTrapActive = true;
+
+      const btnUnit = document.getElementById('pachinkoButtonUnit');
+      const trapZone = document.getElementById('trapWarningZone');
+
+      btnUnit.style.visibility = 'hidden';
+      btnUnit.style.pointerEvents = 'none';
+
+      trapZone.style.display = 'flex';
+      trapZone.style.pointerEvents = 'auto';
+
+      clearTimeout(trapRestoreTimer);
+      trapRestoreTimer = setTimeout(() => {
+        restoreButtonFromTrap();
+      }, TRAP_DURATION_MS);
+    }
+
+    function restoreButtonFromTrap() {
+      isTrapActive = false;
+      const btnUnit = document.getElementById('pachinkoButtonUnit');
+      const trapZone = document.getElementById('trapWarningZone');
+
+      trapZone.style.display = 'none';
+      trapZone.style.pointerEvents = 'none';
+
+      btnUnit.style.visibility = 'visible';
+      btnUnit.style.pointerEvents = 'auto';
+    }
+
+    function clearTrapTimers() {
+      trapScheduleTimers.forEach((id) => clearTimeout(id));
+      trapScheduleTimers = [];
+      clearTimeout(trapRestoreTimer);
+      trapRestoreTimer = null;
+    }
+
+    // =========================================================================
+    // 7. 連打入力処理（通常ヒット＆トラップ誤爆ヒット）
+    // =========================================================================
+    function handleValidButtonHit(clientX, clientY) {
+      if (!isPlaying || isTrapActive) return;
+
+      const now = performance.now();
+      recentTapTimestamps.push(now);
+      recentTapTimestamps = recentTapTimestamps.filter((t) => now - t <= 1000);
+      const cps = recentTapTimestamps.length;
+
+      score += 1;
+      validTaps += 1;
+      combo += 1;
+
+      const zone = TIME_ZONES[currentZoneIndex];
+
+      // パチンコボタンの物理沈み込み＋天面の推し透過フラッシュ
+      const plunger = document.getElementById('pachinkoPlunger');
+      const watermark = document.getElementById('pachinkoOshiWatermark');
+      plunger.classList.add('is-pressed');
+      if (watermark) watermark.classList.add('is-flashing');
+      setTimeout(() => {
+        plunger.classList.remove('is-pressed');
+        if (watermark) watermark.classList.remove('is-flashing');
+      }, 65);
+
+      const oshiVisual = document.getElementById('oshiBgVisual');
+      oshiVisual.style.transform = 'scale(1.06)';
+      setTimeout(() => {
+        oshiVisual.style.transform = 'scale(1)';
+      }, 75);
+
+      playPachinkoHitSound(cps, currentZoneIndex);
+      triggerScreenShake(zone.shakeClass);
+      if (zone.level >= 2) {
+        triggerScreenFlash(zone.flashColor);
+      }
+      if (zone.vibrateMs > 0 && navigator.vibrate) {
+        try { navigator.vibrate(zone.vibrateMs); } catch (e) {}
+      }
+
+      spawnParticles(clientX, clientY, zone.particles, 10 + zone.level * 3);
+      showFloatingPopup(clientX, clientY - 24, '+1', zone.level >= 5 ? 'text-yellow-200' : 'text-white');
+
+      updateScoreAndComboUI();
+    }
+
+    function handleTrapPenaltyHit(clientX, clientY) {
+      if (!isPlaying || !isTrapActive) return;
+
+      score -= TRAP_PENALTY;
+      trapHits += 1;
+      combo = 0;
+
+      playTrapBuzzerSound();
+      triggerScreenFlash('rgba(239, 68, 68, 0.72)');
+
+      const root = document.getElementById('appRoot');
+      root.classList.remove('shake-1', 'shake-2', 'shake-3', 'shake-4', 'trap-shake-active');
+      void root.offsetWidth;
+      root.classList.add('trap-shake-active');
+
+      if (navigator.vibrate) {
+        try { navigator.vibrate([120, 40, 120]); } catch (e) {}
+      }
+
+      spawnParticles(clientX, clientY, ['#ef4444', '#991b1b', '#fca5a5'], 22);
+      showFloatingPopup(clientX, clientY - 24, `-${TRAP_PENALTY}pt 誤爆!!`, 'text-red-400');
+
+      updateScoreAndComboUI();
+    }
+
+    function updateScoreAndComboUI() {
+      document.getElementById('scoreDisplay').textContent = score;
+      document.getElementById('comboBadge').textContent = `${combo} COMBO`;
+    }
+
+    // =========================================================================
+    // 8. ゲーム開始・メインタイマー（30.00秒）・終了＆超ド派手ドパガキ度リザルト
+    // =========================================================================
+    function startGame() {
+      ensureAudioContext();
+
+      isPlaying = true;
+      score = 0;
+      validTaps = 0;
+      combo = 0;
+      trapHits = 0;
+      currentZoneIndex = 0;
+      recentTapTimestamps = [];
+
+      document.getElementById('hudOshiDot').style.backgroundColor = selectedMember.color;
+      document.getElementById('hudOshiName').textContent = selectedMember.name;
+      updateScoreAndComboUI();
+      document.getElementById('timerDisplay').textContent = GAME_DURATION.toFixed(2);
+      document.getElementById('timeProgressBar').style.width = '100%';
+
+      applyColorZone(TIME_ZONES[0], false);
+      restoreButtonFromTrap();
+
+      document.getElementById('selectScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('playScreen').classList.remove('hidden');
+
+      scheduleTraps();
+      gameStartTime = performance.now();
+
+      clearInterval(mainLoopTimer);
+      mainLoopTimer = setInterval(() => {
+        if (!isPlaying) return;
+        const elapsed = (performance.now() - gameStartTime) / 1000;
+        const remaining = Math.max(0, GAME_DURATION - elapsed);
+
+        document.getElementById('timerDisplay').textContent = remaining.toFixed(2);
+        document.getElementById('timeProgressBar').style.width = `${(remaining / GAME_DURATION) * 100}%`;
+
+        const targetZone = TIME_ZONES.find((z) => remaining > z.minRemaining) || TIME_ZONES[TIME_ZONES.length - 1];
+        if (targetZone.level > currentZoneIndex) {
+          applyColorZone(targetZone, true);
+        }
+
+        if (remaining <= 0) {
+          endGame(false);
+        }
+      }, 25);
+    }
+
+    function endGame(isAdminPreview = false) {
+      isPlaying = false;
+      clearInterval(mainLoopTimer);
+      clearTrapTimers();
+      restoreButtonFromTrap();
+
+      document.getElementById('speedLinesOverlay').style.opacity = '0';
+      document.getElementById('sunburstLayer').style.opacity = '0';
+      document.getElementById('zoneCutinBanner').classList.add('hidden');
+
+      document.getElementById('selectScreen').classList.add('hidden');
+      document.getElementById('playScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.remove('hidden');
+
+      document.getElementById('resultTopBadge').textContent = isAdminPreview
+        ? '🛠️ ADMIN PREVIEW 🛠️'
+        : '⚡ 30 SECONDS TIME UP! ⚡';
+
+      // 誤爆回数・減点合計から算出する「ドパガキ度（0%〜120%）」
+      const penaltyTotal = trapHits * TRAP_PENALTY;
+      const dopagakiRate = Math.min(120, trapHits * 25);
+      const gaugeWidth = Math.min(100, Math.round((dopagakiRate / 120) * 100));
+
+      let rankLabel = "";
+      let comment = "";
+      if (trapHits === 0) {
+        rankLabel = "🧠 鋼の理性・完全見切りマスター";
+        comment = "誤爆ゼロ！どんな激アツ演出でも冷静にトラップを回避する鉄壁の精神力。";
+      } else if (trapHits === 1) {
+        rankLabel = "⚡ 軽度ドパガキ予備軍";
+        comment = "たった1回のうっかり誤爆！まだ理性が残っている健全な連打プレイヤー。";
+      } else if (trapHits === 2) {
+        rankLabel = "🔥 脳汁中毒ドパガキ";
+        comment = "光と音に脳を焼かれて「押すな!!」の文字が視界から消えている典型的なドパガキ！";
+      } else if (trapHits === 3) {
+        rankLabel = "💥 重度ドパガキ・指暴走モード";
+        comment = "ボタンが消えても指が勝手に連打を続ける末期症状！脳汁オーバーフロー寸前！";
+      } else {
+        rankLabel = "🌈 限界突破・特級ドパガキ神";
+        comment = "トラップを全部踏み抜く圧倒的脳汁ジャンキー！もはや理性という概念が存在しない！";
+      }
+
+      // 選んだ推しのミニアイコンと名前バッジのみ配置（セリフ欄なし）
+      document.getElementById('resOshiMiniAvatar').innerHTML = createMemberAvatarHTML(selectedMember, 'mini');
+      document.getElementById('resOshiName').textContent = selectedMember.name;
+
+      // ドパガキ度メガ表示＆叩きつけバウンドアニメーション再発火
+      const megaWrap = document.getElementById('dopagakiMegaWrap');
+      megaWrap.classList.remove('dopagaki-number-slam');
+      void megaWrap.offsetWidth;
+      megaWrap.classList.add('dopagaki-number-slam');
+
+      document.getElementById('dopagakiPercent').textContent = `${dopagakiRate}`;
+      document.getElementById('dopagakiGaugeBar').style.width = `${gaugeWidth}%`;
+      document.getElementById('dopagakiRankLabel').textContent = rankLabel;
+      document.getElementById('dopagakiComment').textContent = comment;
+
+      // 戦績内訳（最終スコア・総タップ数・トラップ誤爆回数・減点合計）
+      const totalTaps = validTaps + trapHits;
+      document.getElementById('resFinalScore').textContent = `${score}pt`;
+      document.getElementById('resTotalTaps').textContent = `${totalTaps}回`;
+      document.getElementById('resTrapHits').textContent = `${trapHits}回`;
+      document.getElementById('resPenaltyTotal').textContent = penaltyTotal > 0 ? `-${penaltyTotal}pt` : `0pt`;
+
+      // 画面フラッシュ＆祝福パーティクル＆ファンファーレ
+      triggerScreenFlash('rgba(253, 224, 71, 0.5)');
+      playResultFanfare(trapHits);
+      spawnParticles(
+        window.innerWidth / 2,
+        window.innerHeight * 0.42,
+        ['#ff0080', '#ffe600', '#00e676', '#00e5ff', '#d500f9', '#ffffff'],
+        44
+      );
+
+      latestShareText = `【ドパガキ連打☆推しフェス！】\n推し：${selectedMember.name}\n最終スコア：${score}pt（総タップ${totalTaps}回 / 誤爆${trapHits}回 / 減点-${penaltyTotal}pt）\n診断結果：ドパガキ度 ${dopagakiRate}%【${rankLabel}】\n#ドパガキ連打推しフェス`;
+    }
+
+    // =========================================================================
+    // 9. イベントリスナー登録（pointerdown統一＆Spaceキー＆管理者コマンド）
+    // =========================================================================
+    function showToast(msg) {
+      const toast = document.getElementById('toastMessage');
+      toast.textContent = msg;
+      toast.style.opacity = '1';
+      setTimeout(() => {
+        toast.style.opacity = '0';
+      }, 1800);
+    }
+
+    document.getElementById('startBtn').addEventListener('click', () => {
+      startGame();
+    });
+
+    document.getElementById('pachinkoButtonUnit').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      handleValidButtonHit(e.clientX, e.clientY);
+    });
+
+    document.getElementById('trapWarningZone').addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      handleTrapPenaltyHit(e.clientX, e.clientY);
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.code === 'Space' && !e.repeat && isPlaying) {
+        e.preventDefault();
+        const rect = document.getElementById('pachinkoButtonUnit').getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        if (isTrapActive) {
+          handleTrapPenaltyHit(cx, cy);
+        } else {
+          handleValidButtonHit(cx, cy);
+        }
+      }
+    });
+
+    // 「もう一回脳汁を出す」ボタン
+    document.getElementById('retrySameOshiBtn').addEventListener('click', () => {
+      startGame();
+    });
+
+    // 「推しを変えに行く」ボタン
+    document.getElementById('changeOshiBtn').addEventListener('click', () => {
+      applyColorZone(TIME_ZONES[0], false);
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('playScreen').classList.add('hidden');
+      document.getElementById('selectScreen').classList.remove('hidden');
+    });
+
+    // 「SNSシェア文コピー」ボタン
+    document.getElementById('shareCopyBtn').addEventListener('click', () => {
+      const textarea = document.createElement('textarea');
+      textarea.value = latestShareText;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast('📋 SNSシェア文をコピーしました！');
+      } catch (err) {
+        showToast('⚠️ コピーに失敗しました');
+      }
+      document.body.removeChild(textarea);
+    });
+
+    // 管理者用リザルト確認ホットスポット（左上隅 80px × 80px を2秒以内に5回連続タップ）
+    document.getElementById('adminSecretCorner').addEventListener('pointerdown', (e) => {
+      e.stopPropagation();
+      const now = performance.now();
+      adminTapTimestamps.push(now);
+      adminTapTimestamps = adminTapTimestamps.filter((t) => now - t <= 2000);
+
+      if (adminTapTimestamps.length >= 5) {
+        adminTapTimestamps = [];
+        if (isPlaying) {
+          endGame(true);
+        } else {
+          score = 195;
+          validTaps = 285;
+          trapHits = 3;
+          endGame(true);
+        }
+        showToast('🛠️ 管理者用リザルトプレビューを開きました');
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderMemberCards();
+      updateBackgroundOshiVisual();
+    });
+  </script>
+</body>
+</html>
