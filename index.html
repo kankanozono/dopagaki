@@ -14,6 +14,7 @@
       -webkit-tap-highlight-color: transparent;
       user-select: none;
       -webkit-user-select: none;
+      -webkit-touch-callout: none;
     }
 
     html, body {
@@ -43,6 +44,15 @@
     }
     .sunburst-spin {
       animation: spinSlow 10s linear infinite;
+    }
+
+    /* 虹色RUSH背景アニメーション */
+    @keyframes rainbowHueSpin {
+      0% { filter: hue-rotate(0deg) saturate(1.3); }
+      100% { filter: hue-rotate(360deg) saturate(1.3); }
+    }
+    .rainbow-rush-bg {
+      animation: rainbowHueSpin 2.4s linear infinite;
     }
 
     /* 画面シェイク（レベル別） */
@@ -202,7 +212,7 @@
       overflow: hidden;
     }
 
-    /* クリスタル天面内部アクリル層の推し透過レイヤー（エヴァ筐体ボタン役物風） */
+    /* クリスタル天面内部アクリル層の推し透過レイヤー */
     .pachinko-oshi-watermark {
       position: absolute;
       inset: 0;
@@ -268,7 +278,6 @@
       z-index: 4;
     }
 
-    /* 透過推し画像の上でも確実に読める白縁取りラベル */
     .pachinko-label-outline {
       text-shadow:
         -1.5px -1.5px 0 rgba(255,255,255,0.95),
@@ -369,6 +378,45 @@
     }
     .trap-zone-pulse {
       animation: trapPulse 0.28s infinite ease-in-out;
+    }
+
+    /* ============================================================ */
+    /* プレミア演出専用アニメーション（画面割れ・プチュン・宇宙）     */
+    /* ============================================================ */
+    @keyframes shatterSequence {
+      0% { opacity: 1; background: rgba(0, 0, 0, 0.98); transform: scale(1.04); }
+      15% { opacity: 1; background: rgba(0, 0, 0, 0.75); transform: scale(1); }
+      75% { opacity: 1; background: rgba(0, 0, 0, 0.35); }
+      100% { opacity: 0; background: rgba(0, 0, 0, 0); }
+    }
+    .shatter-active {
+      animation: shatterSequence 2.2s ease-out forwards;
+    }
+
+    @keyframes crtTvOff {
+      0% { transform: scaleY(160) scaleX(1); opacity: 0.85; }
+      55% { transform: scaleY(1.2) scaleX(1); opacity: 1; }
+      100% { transform: scaleY(0.1) scaleX(0.01); opacity: 0; }
+    }
+    .crt-tv-line-anim {
+      animation: crtTvOff 0.45s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+    }
+
+    @keyframes premiereSlamIn {
+      0% { transform: scale(2.5) rotate(-4deg); opacity: 0; }
+      65% { transform: scale(0.94) rotate(1deg); opacity: 1; }
+      100% { transform: scale(1.03) rotate(0deg); opacity: 1; }
+    }
+    .premiere-restart-slam {
+      animation: premiereSlamIn 0.28s cubic-bezier(0.16, 1.35, 0.3, 1) forwards;
+    }
+
+    @keyframes cosmicBadgeGlow {
+      0%, 100% { transform: scale(0.97); filter: brightness(1); }
+      50% { transform: scale(1.05); filter: brightness(1.3); }
+    }
+    .cosmic-badge-pulse {
+      animation: cosmicBadgeGlow 0.8s ease-in-out infinite;
     }
 
     /* ============================================================ */
@@ -477,6 +525,9 @@
          style="background: radial-gradient(circle at center, #ffffff 0%, #f1f5f9 65%, #cbd5e1 100%);">
     </div>
 
+    <!-- 1.5 宇宙無限モード専用ワープ星空Canvas -->
+    <canvas id="cosmicStarCanvas" class="fixed inset-0 z-[1] pointer-events-none hidden"></canvas>
+
     <!-- 2. 回転サンバースト（後光）レイヤー -->
     <div id="sunburstLayer"
          class="fixed top-1/2 left-1/2 w-[190vmax] h-[190vmax] z-[1] pointer-events-none opacity-0 transition-opacity duration-300 sunburst-spin"
@@ -541,6 +592,77 @@
          class="fixed top-0 left-0 w-20 h-20 z-[60]"
          aria-hidden="true"></div>
 
+    <!-- 8.5 隠し長押しトリガー領域（画面表示なし：右上＝ラスト5秒宇宙フリーズ、下部中央＝15秒プチュン） -->
+    <div id="secretTopRightCosmic"
+         class="fixed top-0 right-0 w-20 h-20 z-[60]"
+         aria-hidden="true"></div>
+    <div id="secretBottomPuchun"
+         class="fixed bottom-0 left-1/2 -translate-x-1/2 w-36 h-16 z-[60]"
+         aria-hidden="true"></div>
+
+    <!-- =================================================================== -->
+    <!-- プレミア演出オーバーレイ群（画面割れ / プチュン暗転 / 金色ステージ / 宇宙フリーズ） -->
+    <!-- =================================================================== -->
+    <!-- プレミア①：画面割れ（クラッシュ）オーバーレイ -->
+    <div id="shatterOverlay" class="fixed inset-0 z-[70] pointer-events-none hidden">
+      <svg viewBox="0 0 1000 1000" preserveAspectRatio="none" class="w-full h-full drop-shadow-[0_0_16px_rgba(255,255,255,0.95)]">
+        <g stroke="#ffffff" stroke-width="4" fill="rgba(255,255,255,0.12)">
+          <polygon points="500,500 180,90 410,60" />
+          <polygon points="500,500 410,60 660,110" />
+          <polygon points="500,500 660,110 910,290" />
+          <polygon points="500,500 910,290 940,630" />
+          <polygon points="500,500 940,630 720,930" />
+          <polygon points="500,500 720,930 310,950" />
+          <polygon points="500,500 310,950 90,680" />
+          <polygon points="500,500 90,680 180,90" />
+        </g>
+        <g stroke="#7dd3fc" stroke-width="2.5" fill="none">
+          <line x1="500" y1="500" x2="40" y2="350" />
+          <line x1="500" y1="500" x2="960" y2="120" />
+          <line x1="500" y1="500" x2="880" y2="960" />
+          <line x1="500" y1="500" x2="120" y2="930" />
+          <circle cx="500" cy="500" r="105" stroke="#ffffff" stroke-width="3" />
+          <circle cx="500" cy="500" r="225" stroke="#bae6fd" stroke-width="2.5" />
+          <circle cx="500" cy="500" r="365" stroke="#ffffff" stroke-width="2" />
+        </g>
+      </svg>
+    </div>
+
+    <!-- プレミア②：ブラウン管テレビ消灯プチュン暗転 -->
+    <div id="puchunBlackoutOverlay" class="fixed inset-0 z-[72] bg-black hidden items-center justify-center pointer-events-none">
+      <div id="crtTvLine" class="w-full h-1.5 bg-white shadow-[0_0_28px_#ffffff,0_0_55px_#38bdf8]"></div>
+    </div>
+
+    <!-- プレミア②後半：金色背景＆puchun.jpgフェードイン＆「プレミアリスタート！」 -->
+    <div id="puchunGoldStage"
+         class="fixed inset-0 z-[71] hidden flex-col items-center justify-center pointer-events-none overflow-hidden"
+         style="background: radial-gradient(circle at 50% 45%, #fef08a 0%, #f59e0b 52%, #78350f 100%);">
+      <div class="absolute top-1/2 left-1/2 w-[190vmax] h-[190vmax] pointer-events-none opacity-35 sunburst-spin"
+           style="background: repeating-conic-gradient(from 0deg, #ffffff 0deg 10deg, transparent 10deg 20deg);">
+      </div>
+      <div id="puchunImageCard"
+           class="relative z-10 w-[min(76vw,340px)] aspect-[4/3] rounded-2xl overflow-hidden border-4 border-amber-100 shadow-[0_0_45px_rgba(254,240,138,0.95)] opacity-0 scale-90 transition-all duration-1000 ease-out bg-gradient-to-br from-yellow-300 to-orange-500 flex items-center justify-center">
+        <img src="puchun.jpg"
+             alt="PUCHUN"
+             class="w-full h-full object-cover"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+        <div style="display:none;" class="w-full h-full items-center justify-center text-3xl font-black text-amber-950 tracking-widest">
+          ✦ PUCHUN ✦
+        </div>
+      </div>
+    </div>
+
+    <div id="premiereRestartOverlay"
+         class="fixed inset-0 z-[75] hidden items-center justify-center text-center px-4 pointer-events-none bg-black/35">
+      <div class="premiere-restart-slam font-black leading-tight tracking-wide bg-gradient-to-b from-white via-yellow-200 to-amber-500 bg-clip-text text-transparent drop-shadow-[0_0_22px_rgba(250,204,21,0.95)]"
+           style="font-size: clamp(2.4rem, 11vw, 4.6rem); -webkit-text-stroke: 2px #78350f;">
+        プレミアリスタート！
+      </div>
+    </div>
+
+    <!-- プレミア③：ラスト5秒ブラックアウトフリーズ -->
+    <div id="cosmicFreezeBlackout" class="fixed inset-0 z-[72] bg-black hidden pointer-events-none"></div>
+
     <!-- 9. トースト通知 -->
     <div id="toastMessage"
          class="fixed bottom-6 left-1/2 -translate-x-1/2 z-[55] pointer-events-none opacity-0 transition-opacity duration-200 bg-slate-950 text-lime-300 border border-lime-400/60 px-5 py-2.5 rounded-full text-xs sm:text-sm font-black shadow-2xl whitespace-nowrap">
@@ -590,7 +712,7 @@
           <div class="h-6 w-px bg-slate-300"></div>
           <div>
             <div class="text-pink-600 font-black text-sm">ドパガキ度</div>
-            <div>誤爆率で診断</div>
+            <div>連打＆誤爆で診断</div>
           </div>
         </div>
 
@@ -614,7 +736,7 @@
           <div class="flex items-center gap-2 bg-slate-950/85 text-white border border-white/20 px-3 py-1 rounded-full shadow-md">
             <span id="hudOshiDot" class="w-2.5 h-2.5 rounded-full"></span>
             <span id="hudOshiName">推し名</span>
-            <span class="text-slate-400 text-[10px]">背景見守り中</span>
+            <span id="hudModeLabel" class="text-slate-400 text-[10px]">背景見守り中</span>
           </div>
           <div id="comboBadge" class="bg-slate-950/85 text-lime-300 border border-lime-400/40 px-3 py-1 rounded-full shadow-md font-digital">
             0 COMBO
@@ -639,6 +761,15 @@
 
       <!-- 中央エリア：実機風パチンコ・インパクトボタン＆1秒消失トラップゾーン -->
       <div class="relative flex flex-col items-center justify-center my-auto">
+
+        <!-- プレミア③（宇宙無限モード）突入時にボタン真上へ常時発光表示される COSMIC BONUS 金文字 -->
+        <div id="cosmicBonusGoldBanner"
+             class="hidden mb-2.5 px-5 py-1 rounded-full bg-gradient-to-b from-amber-200/25 to-amber-950/80 border-2 border-yellow-300 shadow-[0_0_24px_rgba(250,204,21,0.95)] cosmic-badge-pulse">
+          <span class="font-black text-lg sm:text-2xl tracking-[0.14em] bg-gradient-to-b from-white via-yellow-200 to-amber-500 bg-clip-text text-transparent drop-shadow-[0_0_10px_rgba(253,224,71,0.95)]">
+            ✦ COSMIC BONUS ✦
+          </span>
+        </div>
+
         <div class="relative flex items-center justify-center" style="width: min(76vw, 300px); height: min(76vw, 300px);">
           
           <!-- 通常時：重厚な八角形クロームメッキ＋リブ発光クリアベゼル＋推し透過クリスタル天面 -->
@@ -708,7 +839,7 @@
     <!-- =================================================================== -->
     <section id="resultScreen" class="hidden relative z-20 w-full max-w-lg mx-auto h-full flex flex-col justify-between px-4 py-3.5 sm:py-5">
       
-      <!-- 1. コンパクト上部ヘッダー：タイトル＆選んだ推しミニアイコン・名前バッジのみ（セリフなし） -->
+      <!-- 1. コンパクト上部ヘッダー：タイトル＆選んだ推しミニアイコン・名前バッジのみ -->
       <div class="flex items-center justify-between bg-slate-950/90 backdrop-blur-md border border-white/20 rounded-2xl px-3.5 py-2 shadow-xl text-white">
         <div>
           <div id="resultTopBadge" class="inline-block px-2.5 py-0.5 rounded-full bg-gradient-to-r from-pink-500 via-yellow-300 to-cyan-400 text-slate-950 text-[10px] font-black tracking-widest">
@@ -719,7 +850,6 @@
           </h2>
         </div>
 
-        <!-- 選んだ推しのミニアイコン＋名前バッジのみ -->
         <div class="flex items-center gap-2 bg-white/10 border border-white/20 rounded-xl px-2.5 py-1.5">
           <div id="resOshiMiniAvatar" class="w-8 h-8 rounded-full overflow-hidden flex-shrink-0"></div>
           <div class="text-right">
@@ -733,32 +863,30 @@
       <div class="dopagaki-ultra-frame rounded-[28px] p-1.5 sm:p-2 my-auto">
         <div class="relative overflow-hidden rounded-[22px] bg-gradient-to-b from-slate-950 via-purple-950/95 to-slate-950 px-4 py-4 sm:px-6 sm:py-5 text-center text-white">
           
-          <!-- 背景の回転後光＆斜めフラッシュ光沢 -->
           <div class="absolute top-1/2 left-1/2 w-[155%] h-[155%] pointer-events-none opacity-25 sunburst-spin"
                style="background: repeating-conic-gradient(from 0deg, #fde047 0deg 12deg, transparent 12deg 24deg);">
           </div>
           <div class="dopagaki-shine-bar absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-white/25 to-transparent pointer-events-none"></div>
 
-          <!-- 上部激アツ警告帯 -->
           <div class="relative z-10 inline-flex items-center gap-1.5 px-4 py-1 rounded-full bg-gradient-to-r from-red-600 via-pink-600 to-amber-500 border border-yellow-300 shadow-[0_0_20px_rgba(255,0,128,0.85)]">
-            <span class="text-xs sm:text-sm font-black tracking-[0.18em] text-white drop-shadow">
+            <span id="dopagakiHeaderTag" class="text-xs sm:text-sm font-black tracking-[0.18em] text-white drop-shadow">
               ⚡ 大当たり確定レベル診断 ⚡
             </span>
           </div>
 
-          <!-- ラベル見出し -->
           <div class="relative z-10 mt-2 text-base sm:text-xl font-black tracking-[0.2em] text-yellow-300 drop-shadow-[0_2px_8px_rgba(250,204,21,0.8)]">
             あなたのドパガキ度
           </div>
 
-          <!-- 超特大イタリック「○%」メガ数値表示（叩きつけバウンドアニメーション） -->
+          <!-- 超特大イタリック「○%」メガ数値表示 -->
           <div id="dopagakiMegaWrap" class="relative z-10 my-1 flex items-baseline justify-center">
             <span id="dopagakiPercent"
                   class="dopagaki-number-pulse font-digital font-black italic tracking-tighter leading-none bg-gradient-to-b from-white via-yellow-300 via-orange-400 to-rose-600 bg-clip-text text-transparent"
-                  style="font-size: clamp(4.8rem, 22vw, 7.8rem);">
-              0
+                  style="font-size: clamp(4.2rem, 19vw, 7.2rem);">
+              75
             </span>
-            <span class="font-digital font-black italic text-4xl sm:text-5xl ml-1 bg-gradient-to-b from-yellow-200 to-pink-500 bg-clip-text text-transparent drop-shadow-[0_0_12px_rgba(255,230,0,0.9)]">
+            <span id="dopagakiSuffix"
+                  class="font-digital font-black italic text-3xl sm:text-5xl ml-1 bg-gradient-to-b from-yellow-200 to-pink-500 bg-clip-text text-transparent drop-shadow-[0_0_12px_rgba(255,230,0,0.9)]">
               %
             </span>
           </div>
@@ -774,10 +902,10 @@
           <!-- ド派手な診断ランクバッジ＆解説 -->
           <div class="relative z-10 mt-3 bg-black/65 border-2 border-yellow-300/70 rounded-2xl px-3.5 py-2 shadow-xl">
             <div id="dopagakiRankLabel" class="text-base sm:text-xl font-black tracking-wide bg-gradient-to-r from-yellow-200 via-amber-300 to-pink-400 bg-clip-text text-transparent">
-              🧠 鋼の理性・完全見切りマスター
+              🧠 冷静な指先
             </div>
             <p id="dopagakiComment" class="mt-0.5 text-xs sm:text-sm font-bold text-slate-200 leading-snug">
-              トラップを完璧に見切った！脳汁に溺れない鋼の理性。
+              まだ理性が残っている。次は脳汁全開で連打しよう。
             </p>
           </div>
         </div>
@@ -826,6 +954,8 @@
     </section>
 
   </div>
+
+  <audio id="puchunAudio" src="puchun.mp3" preload="auto"></audio>
 
   <!-- ===================================================================== -->
   <!-- ゲームロジック＆Web Audio サウンドエンジン＆パーティクル演出            -->
@@ -959,9 +1089,11 @@
     const GAME_DURATION = 30.0;
     const TRAP_PENALTY = 30;
     const TRAP_DURATION_MS = 1000;
+    const PREMIERE_PROBABILITY = 0.20;
 
     let selectedMember = MEMBERS[0];
     let isPlaying = false;
+    let isEventPaused = false;
     let score = 0;
     let validTaps = 0;
     let combo = 0;
@@ -969,7 +1101,15 @@
     let currentZoneIndex = 0;
     let isTrapActive = false;
 
-    let gameStartTime = 0;
+    // ボーナス状態フラグ
+    let isRainbowBonus = false; // 画面割れ復活 or 15秒プチュンリスタートによる30秒虹RUSH
+    let isCosmicBonus = false;  // ラスト5秒宇宙フリーズ延長によるCOSMIC BONUS
+    let checked15sPuchun = false;
+    let checkedLast5sFreeze = false;
+
+    let currentRoundDuration = GAME_DURATION;
+    let elapsedPlaySeconds = 0;
+    let lastTickTimestamp = 0;
     let mainLoopTimer = null;
     let trapScheduleTimers = [];
     let trapRestoreTimer = null;
@@ -979,7 +1119,7 @@
     let adminTapTimestamps = [];
 
     // =========================================================================
-    // 2. Web Audio API パチンコ打鍵音＆脳汁サウンドエンジン
+    // 2. Web Audio API パチンコ打鍵音＆プレミアサウンドエンジン
     // =========================================================================
     let audioCtx = null;
 
@@ -1016,19 +1156,37 @@
         mechOsc.start(now);
         mechOsc.stop(now + 0.055);
 
-        // 連打速度（CPS）＆ゾーンに応じてピッチが上がる快感電子音
-        const baseFreq = 320 + Math.min(cps * 38, 420) + TIME_ZONES[zoneLevel].pitchBoost;
+        // 連打速度（CPS）＆ゾーン＆ボーナスに応じてピッチが上がる快感電子音
+        const baseFreq = isCosmicBonus
+          ? 480 + Math.min(cps * 45, 520) + ((Math.random() * 5) | 0) * 95
+          : 320 + Math.min(cps * 38, 420) + TIME_ZONES[zoneLevel].pitchBoost;
+
         const synthOsc = audioCtx.createOscillator();
         const synthGain = audioCtx.createGain();
-        synthOsc.type = zoneLevel >= 5 ? 'sawtooth' : 'sine';
+        synthOsc.type = (isCosmicBonus || isRainbowBonus || zoneLevel >= 5) ? 'sawtooth' : 'sine';
         synthOsc.frequency.setValueAtTime(baseFreq, now);
-        synthOsc.frequency.exponentialRampToValueAtTime(baseFreq * 1.35, now + 0.08);
-        synthGain.gain.setValueAtTime(0.14, now);
+        synthOsc.frequency.exponentialRampToValueAtTime(baseFreq * (isCosmicBonus ? 1.5 : 1.35), now + 0.08);
+        synthGain.gain.setValueAtTime((isCosmicBonus || isRainbowBonus) ? 0.17 : 0.14, now);
         synthGain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
         synthOsc.connect(synthGain);
         synthGain.connect(audioCtx.destination);
         synthOsc.start(now);
         synthOsc.stop(now + 0.095);
+
+        // 宇宙無限モード＆虹ボーナス時の重低音サブベースビート
+        if (isCosmicBonus || isRainbowBonus) {
+          const subOsc = audioCtx.createOscillator();
+          const subGain = audioCtx.createGain();
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(isCosmicBonus ? 78 : 105, now);
+          subOsc.frequency.exponentialRampToValueAtTime(38, now + 0.12);
+          subGain.gain.setValueAtTime(0.24, now);
+          subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+          subOsc.connect(subGain);
+          subGain.connect(audioCtx.destination);
+          subOsc.start(now);
+          subOsc.stop(now + 0.135);
+        }
       } catch (e) {}
     }
 
@@ -1038,7 +1196,6 @@
       try {
         const now = audioCtx.currentTime;
         if (zoneLevel === 6) {
-          // 虹突入時のパチンコ「キュイン！キュイン！」音
           [0, 0.14].forEach((offset) => {
             const osc = audioCtx.createOscillator();
             const gain = audioCtx.createGain();
@@ -1053,7 +1210,6 @@
             osc.stop(now + offset + 0.14);
           });
         } else {
-          // 昇格ファンファーレ
           const notes = [523.25, 659.25, 783.99, 1046.5];
           notes.forEach((freq, idx) => {
             const osc = audioCtx.createOscillator();
@@ -1068,6 +1224,95 @@
             osc.stop(now + idx * 0.045 + 0.17);
           });
         }
+      } catch (e) {}
+    }
+
+    // 画面割れガラス粉砕「パリーン！」＋確定キュイン音
+    function playGlassShatterSound() {
+      ensureAudioContext();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const bufferSize = Math.floor(audioCtx.sampleRate * 0.45);
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        for (let i = 0; i < bufferSize; i++) {
+          data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 1.8);
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+
+        const hp = audioCtx.createBiquadFilter();
+        hp.type = 'highpass';
+        hp.frequency.setValueAtTime(2200, now);
+
+        const nGain = audioCtx.createGain();
+        nGain.gain.setValueAtTime(0.55, now);
+        nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.44);
+        noise.connect(hp);
+        hp.connect(nGain);
+        nGain.connect(audioCtx.destination);
+        noise.start(now);
+
+        [2480, 3120, 3950, 4680, 5420, 2860, 4200].forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const g = audioCtx.createGain();
+          const t = now + 0.02 + idx * 0.045;
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(f, t);
+          osc.frequency.exponentialRampToValueAtTime(f * 0.78, t + 0.22);
+          g.gain.setValueAtTime(0.11, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
+          osc.connect(g);
+          g.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.25);
+        });
+
+        playZoneUpgradeSound(6);
+      } catch (e) {}
+    }
+
+    // ブラウン管プチュン電源オフ音
+    function playPuchunOffSound() {
+      ensureAudioContext();
+      if (!audioCtx) return;
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(980, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.34);
+        gain.gain.setValueAtTime(0.28, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.37);
+      } catch (e) {}
+    }
+
+    // プレミア確定ファンファーレ
+    function playPremiereFanfare() {
+      ensureAudioContext();
+      if (!audioCtx) return;
+      try {
+        playZoneUpgradeSound(6);
+        const now = audioCtx.currentTime;
+        [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          const t = now + 0.1 + idx * 0.055;
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(f, t);
+          gain.gain.setValueAtTime(0.15, t);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.42);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start(t);
+          osc.stop(t + 0.44);
+        });
       } catch (e) {}
     }
 
@@ -1090,13 +1335,13 @@
       } catch (e) {}
     }
 
-    function playResultFanfare(trapHitsCount) {
+    function playResultFanfare(isBonus) {
       ensureAudioContext();
       if (!audioCtx) return;
       try {
         const now = audioCtx.currentTime;
-        const notes = trapHitsCount >= 2
-          ? [523.25, 659.25, 783.99, 1046.5, 1318.5]
+        const notes = isBonus
+          ? [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98]
           : [440, 554.37, 659.25, 880];
         notes.forEach((freq, idx) => {
           const osc = audioCtx.createOscillator();
@@ -1114,15 +1359,30 @@
     }
 
     // =========================================================================
-    // 3. Canvas パーティクルシステム
+    // 3. Canvas パーティクルシステム ＆ 宇宙無限モード星空ワープ
     // =========================================================================
     const canvas = document.getElementById('particleCanvas');
     const ctx = canvas.getContext('2d');
+    const cosmicCanvas = document.getElementById('cosmicStarCanvas');
+    const cosmicCtx = cosmicCanvas.getContext('2d');
     let particles = [];
+    let cosmicStars = [];
 
     function resizeCanvas() {
       canvas.width = window.innerWidth;
       canvas.height = window.innerHeight;
+      cosmicCanvas.width = window.innerWidth;
+      cosmicCanvas.height = window.innerHeight;
+      if (cosmicStars.length === 0) {
+        for (let i = 0; i < 120; i++) {
+          cosmicStars.push({
+            x: Math.random() * cosmicCanvas.width,
+            y: Math.random() * cosmicCanvas.height,
+            z: 0.2 + Math.random() * 1.5,
+            r: 1 + Math.random() * 2.2
+          });
+        }
+      }
     }
     window.addEventListener('resize', resizeCanvas);
     resizeCanvas();
@@ -1164,6 +1424,32 @@
         ctx.fill();
         ctx.restore();
       }
+
+      // 宇宙無限モード中の高速ワープ星屑
+      if (isCosmicBonus && isPlaying) {
+        cosmicCtx.clearRect(0, 0, cosmicCanvas.width, cosmicCanvas.height);
+        const cx = cosmicCanvas.width * 0.5;
+        const cy = cosmicCanvas.height * 0.5;
+        for (const st of cosmicStars) {
+          const dx = st.x - cx;
+          const dy = st.y - cy;
+          st.x += dx * 0.035 * st.z;
+          st.y += dy * 0.035 * st.z;
+          st.z += 0.016;
+          if (st.x < -40 || st.x > cosmicCanvas.width + 40 || st.y < -40 || st.y > cosmicCanvas.height + 40) {
+            st.x = cx + (Math.random() - 0.5) * 140;
+            st.y = cy + (Math.random() - 0.5) * 140;
+            st.z = 0.25;
+          }
+          cosmicCtx.strokeStyle = `rgba(224, 231, 255, ${Math.min(1, st.z * 0.6)})`;
+          cosmicCtx.lineWidth = Math.min(4, st.r * st.z * 0.65);
+          cosmicCtx.beginPath();
+          cosmicCtx.moveTo(st.x, st.y);
+          cosmicCtx.lineTo(st.x - dx * 0.09, st.y - dy * 0.09);
+          cosmicCtx.stroke();
+        }
+      }
+
       requestAnimationFrame(animateParticles);
     }
     animateParticles();
@@ -1217,7 +1503,6 @@
       const container = document.getElementById('oshiBgVisual');
       container.innerHTML = createMemberAvatarHTML(selectedMember, 'bg');
 
-      // パチンコボタンのクリスタル天面内部にも選択キャラを薄く透過埋め込み
       const watermarkContainer = document.getElementById('pachinkoOshiWatermark');
       if (watermarkContainer) {
         watermarkContainer.innerHTML = createMemberAvatarHTML(selectedMember, 'button');
@@ -1262,34 +1547,57 @@
     }
 
     // =========================================================================
-    // 5. 7段階カラー昇格演出の適用（白→緑→青→紫→赤→金→虹）
+    // 5. 7段階カラー昇格＆ボーナスモード演出適用
     // =========================================================================
     function applyColorZone(zone, withEffects = true) {
       currentZoneIndex = zone.level;
+      const bgLayer = document.getElementById('dynamicBgLayer');
 
-      document.getElementById('dynamicBgLayer').style.background = zone.bgStyle;
-      document.getElementById('vignetteLayer').style.background = zone.vignette;
-      document.getElementById('pachinkoGlowBezel').style.background = zone.bezelBg;
-      document.getElementById('pachinkoAura').style.boxShadow = zone.auraShadow;
-      document.getElementById('speedLinesOverlay').style.opacity = String(zone.speedLineOpacity);
-      document.getElementById('sunburstLayer').style.opacity = String(zone.sunburstOpacity);
+      if (isCosmicBonus) {
+        bgLayer.classList.remove('rainbow-rush-bg');
+        bgLayer.style.background = "radial-gradient(circle at 50% 45%, #312e81 0%, #090d1e 60%, #020308 100%)";
+        document.getElementById('vignetteLayer').style.background = "radial-gradient(circle at center, rgba(168,85,247,0.12) 0%, rgba(2,6,23,0.75) 100%)";
+        document.getElementById('pachinkoGlowBezel').style.background = "conic-gradient(from 0deg, #818cf8, #e879f9, #38bdf8, #fde047, #818cf8)";
+        document.getElementById('pachinkoAura').style.boxShadow = "0 0 140px rgba(192, 132, 252, 1)";
+        document.getElementById('speedLinesOverlay').style.opacity = "1";
+        document.getElementById('sunburstLayer').style.opacity = "0.75";
+      } else if (isRainbowBonus) {
+        bgLayer.classList.add('rainbow-rush-bg');
+        bgLayer.style.background = TIME_ZONES[6].bgStyle;
+        document.getElementById('vignetteLayer').style.background = TIME_ZONES[6].vignette;
+        document.getElementById('pachinkoGlowBezel').style.background = TIME_ZONES[6].bezelBg;
+        document.getElementById('pachinkoAura').style.boxShadow = TIME_ZONES[6].auraShadow;
+        document.getElementById('speedLinesOverlay').style.opacity = "1";
+        document.getElementById('sunburstLayer').style.opacity = "1";
+      } else {
+        bgLayer.classList.toggle('rainbow-rush-bg', zone.level === 6);
+        bgLayer.style.background = zone.bgStyle;
+        document.getElementById('vignetteLayer').style.background = zone.vignette;
+        document.getElementById('pachinkoGlowBezel').style.background = zone.bezelBg;
+        document.getElementById('pachinkoAura').style.boxShadow = zone.auraShadow;
+        document.getElementById('speedLinesOverlay').style.opacity = String(zone.speedLineOpacity);
+        document.getElementById('sunburstLayer').style.opacity = String(zone.sunburstOpacity);
+      }
 
-      if (withEffects && zone.cutinText) {
+      if (withEffects && zone.cutinText && !isRainbowBonus && !isCosmicBonus) {
         playZoneUpgradeSound(zone.level);
         triggerScreenFlash(zone.flashColor);
-
-        const banner = document.getElementById('zoneCutinBanner');
-        const textEl = document.getElementById('zoneCutinText');
-        textEl.textContent = zone.cutinText;
-        banner.classList.remove('hidden', 'cutin-animate');
-        void banner.offsetWidth;
-        banner.classList.add('cutin-animate');
-
-        clearTimeout(cutinHideTimer);
-        cutinHideTimer = setTimeout(() => {
-          banner.classList.add('hidden');
-        }, 950);
+        showZoneCutin(zone.cutinText);
       }
+    }
+
+    function showZoneCutin(text) {
+      const banner = document.getElementById('zoneCutinBanner');
+      const textEl = document.getElementById('zoneCutinText');
+      textEl.textContent = text;
+      banner.classList.remove('hidden', 'cutin-animate');
+      void banner.offsetWidth;
+      banner.classList.add('cutin-animate');
+
+      clearTimeout(cutinHideTimer);
+      cutinHideTimer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 1100);
     }
 
     function triggerScreenFlash(color) {
@@ -1319,10 +1627,12 @@
     }
 
     // =========================================================================
-    // 6. 1.0秒間のボタン消失トラップ制御
+    // 6. 1.0秒間のボタン消失トラップ制御（ボーナス中は完全無効）
     // =========================================================================
     function scheduleTraps() {
       clearTrapTimers();
+      if (isRainbowBonus || isCosmicBonus) return;
+
       const trapCount = 4 + Math.floor(Math.random() * 2);
       const triggerSeconds = [];
       let cursor = 3.6 + Math.random() * 1.8;
@@ -1336,14 +1646,16 @@
 
       triggerSeconds.forEach((sec) => {
         const timerId = setTimeout(() => {
-          if (isPlaying) activateTrapForOneSecond();
+          if (isPlaying && !isEventPaused && !isRainbowBonus && !isCosmicBonus) {
+            activateTrapForOneSecond();
+          }
         }, sec * 1000);
         trapScheduleTimers.push(timerId);
       });
     }
 
     function activateTrapForOneSecond() {
-      if (!isPlaying || isTrapActive) return;
+      if (!isPlaying || isEventPaused || isTrapActive || isRainbowBonus || isCosmicBonus) return;
       isTrapActive = true;
 
       const btnUnit = document.getElementById('pachinkoButtonUnit');
@@ -1381,23 +1693,176 @@
     }
 
     // =========================================================================
-    // 7. 連打入力処理（通常ヒット＆トラップ誤爆ヒット）
+    // 7. 3大プレミア演出ロジック（各20%確率 ＋ 4秒長押し隠しコマンド）
+    // =========================================================================
+
+    // 【プレミア①】リザルト「もう一回脳汁を出す」時の画面割れ復活 → 30秒虹RUSH（妨害なし）
+    function triggerShatterRainbowRestart() {
+      ensureAudioContext();
+      isEventPaused = true;
+
+      document.getElementById('selectScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('playScreen').classList.remove('hidden');
+
+      setupRoundState({ rainbowStart: true });
+
+      const shatterEl = document.getElementById('shatterOverlay');
+      shatterEl.classList.remove('hidden', 'shatter-active');
+      void shatterEl.offsetWidth;
+      shatterEl.classList.add('shatter-active');
+
+      playGlassShatterSound();
+      triggerScreenShake('shake-4');
+      spawnParticles(window.innerWidth * 0.5, window.innerHeight * 0.5, ['#ffffff', '#38bdf8', '#fde047', '#ff0080'], 55);
+
+      setTimeout(() => {
+        shatterEl.classList.add('hidden');
+        shatterEl.classList.remove('shatter-active');
+        isEventPaused = false;
+        isPlaying = true;
+        lastTickTimestamp = performance.now();
+        showZoneCutin("⚡ 画面割れ復活!! 30秒虹色RUSH（妨害なし） ⚡");
+        startMainLoop();
+      }, 2200);
+    }
+
+    // 【プレミア②】15秒経過時の「プチュン」→ 金色背景＋puchun.jpgフェードイン＆puchun.mp3同時再生 → 5秒後に「プレミアリスタート！」2秒 → 30秒虹RUSH
+    function triggerPuchunPremiere() {
+      if (!isPlaying || isEventPaused) return;
+      isEventPaused = true;
+      clearInterval(mainLoopTimer);
+      clearTrapTimers();
+      restoreButtonFromTrap();
+
+      const blackoutEl = document.getElementById('puchunBlackoutOverlay');
+      const crtLineEl = document.getElementById('crtTvLine');
+      const goldStageEl = document.getElementById('puchunGoldStage');
+      const imgCardEl = document.getElementById('puchunImageCard');
+      const restartBannerEl = document.getElementById('premiereRestartOverlay');
+      const puchunAudioEl = document.getElementById('puchunAudio');
+
+      // 1) ブラウン管消灯プチュン暗転
+      blackoutEl.classList.remove('hidden');
+      blackoutEl.classList.add('flex');
+      crtLineEl.classList.remove('crt-tv-line-anim');
+      void crtLineEl.offsetWidth;
+      crtLineEl.classList.add('crt-tv-line-anim');
+      playPuchunOffSound();
+
+      setTimeout(() => {
+        blackoutEl.classList.add('hidden');
+        blackoutEl.classList.remove('flex');
+
+        // 2) 暗転明けと同時に金色背景＋puchun.jpgフェードイン＆puchun.mp3同時再生
+        goldStageEl.classList.remove('hidden');
+        goldStageEl.classList.add('flex');
+        imgCardEl.classList.remove('opacity-100', 'scale-100');
+        imgCardEl.classList.add('opacity-0', 'scale-90');
+
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => {
+            imgCardEl.classList.remove('opacity-0', 'scale-90');
+            imgCardEl.classList.add('opacity-100', 'scale-100');
+          });
+        });
+
+        triggerScreenFlash('rgba(254, 240, 138, 0.85)');
+        try {
+          puchunAudioEl.currentTime = 0;
+          puchunAudioEl.play().catch(() => {});
+        } catch (e) {}
+
+        // 3) 5秒後に「プレミアリスタート！」を2秒間デカく表示
+        setTimeout(() => {
+          restartBannerEl.classList.remove('hidden');
+          restartBannerEl.classList.add('flex');
+          playPremiereFanfare();
+          triggerScreenShake('shake-4');
+          spawnParticles(window.innerWidth * 0.5, window.innerHeight * 0.5, ['#ffffff', '#fde047', '#f59e0b', '#ff0080'], 50);
+
+          setTimeout(() => {
+            restartBannerEl.classList.add('hidden');
+            restartBannerEl.classList.remove('flex');
+            goldStageEl.classList.add('hidden');
+            goldStageEl.classList.remove('flex');
+
+            // 4) 残り30.00秒の虹モードボーナスでリスタート（妨害なし）
+            elapsedPlaySeconds = 0;
+            currentRoundDuration = GAME_DURATION;
+            isRainbowBonus = true;
+            isCosmicBonus = false;
+            checked15sPuchun = true;
+            checkedLast5sFreeze = false;
+
+            document.getElementById('hudModeLabel').textContent = "🌈 虹色RUSH（妨害なし）";
+            document.getElementById('playBottomHint').textContent = "🌈 プレミアリスタート虹RUSH！トラップ完全無効で叩きまくれ！";
+            applyColorZone(TIME_ZONES[6], false);
+
+            isEventPaused = false;
+            isPlaying = true;
+            lastTickTimestamp = performance.now();
+            startMainLoop();
+          }, 2000);
+        }, 5000);
+      }, 950);
+    }
+
+    // 【プレミア③】ラスト5秒の宇宙フリーズ延長（+10秒延長／宇宙無限モード／COSMIC BONUS）
+    function triggerCosmicFreezeExtension() {
+      if (!isPlaying || isEventPaused || isCosmicBonus) return;
+      isEventPaused = true;
+      clearInterval(mainLoopTimer);
+      clearTrapTimers();
+      restoreButtonFromTrap();
+
+      const freezeEl = document.getElementById('cosmicFreezeBlackout');
+      freezeEl.classList.remove('hidden');
+
+      setTimeout(() => {
+        freezeEl.classList.add('hidden');
+
+        // +10秒延長（残り時間 15.00秒にセット）＆宇宙無限モード突入
+        currentRoundDuration = elapsedPlaySeconds + 15.0;
+        isCosmicBonus = true;
+
+        cosmicCanvas.classList.remove('hidden');
+        document.getElementById('cosmicBonusGoldBanner').classList.remove('hidden');
+        document.getElementById('hudModeLabel').textContent = "✦ COSMIC BONUS（妨害なし）";
+        document.getElementById('playBottomHint').textContent = "✦ +10秒延長・宇宙無限モード突入！トラップ完全無効！ ✦";
+
+        applyColorZone(TIME_ZONES[currentZoneIndex], false);
+        triggerScreenFlash('rgba(253, 224, 71, 0.85)');
+        triggerScreenShake('shake-4');
+        playPremiereFanfare();
+        spawnParticles(window.innerWidth * 0.5, window.innerHeight * 0.5, ['#ffffff', '#fde047', '#c084fc', '#38bdf8'], 55);
+        showZoneCutin("✦ +10s EXTEND!! 宇宙無限RUSH突入 ✦");
+
+        isEventPaused = false;
+        isPlaying = true;
+        lastTickTimestamp = performance.now();
+        startMainLoop();
+      }, 2000);
+    }
+
+    // =========================================================================
+    // 8. 連打入力処理（通常ヒット＆トラップ誤爆ヒット）
     // =========================================================================
     function handleValidButtonHit(clientX, clientY) {
-      if (!isPlaying || isTrapActive) return;
+      if (!isPlaying || isEventPaused || isTrapActive) return;
 
       const now = performance.now();
       recentTapTimestamps.push(now);
       recentTapTimestamps = recentTapTimestamps.filter((t) => now - t <= 1000);
       const cps = recentTapTimestamps.length;
 
-      score += 1;
+      const addPts = (isRainbowBonus || isCosmicBonus) ? 2 : 1;
+      score += addPts;
       validTaps += 1;
       combo += 1;
 
       const zone = TIME_ZONES[currentZoneIndex];
 
-      // パチンコボタンの物理沈み込み＋天面の推し透過フラッシュ
       const plunger = document.getElementById('pachinkoPlunger');
       const watermark = document.getElementById('pachinkoOshiWatermark');
       plunger.classList.add('is-pressed');
@@ -1414,22 +1879,22 @@
       }, 75);
 
       playPachinkoHitSound(cps, currentZoneIndex);
-      triggerScreenShake(zone.shakeClass);
-      if (zone.level >= 2) {
-        triggerScreenFlash(zone.flashColor);
+      triggerScreenShake((isRainbowBonus || isCosmicBonus) ? 'shake-4' : zone.shakeClass);
+      if (zone.level >= 2 || isRainbowBonus || isCosmicBonus) {
+        triggerScreenFlash(isCosmicBonus ? 'rgba(192, 132, 252, 0.34)' : zone.flashColor);
       }
       if (zone.vibrateMs > 0 && navigator.vibrate) {
         try { navigator.vibrate(zone.vibrateMs); } catch (e) {}
       }
 
-      spawnParticles(clientX, clientY, zone.particles, 10 + zone.level * 3);
-      showFloatingPopup(clientX, clientY - 24, '+1', zone.level >= 5 ? 'text-yellow-200' : 'text-white');
+      spawnParticles(clientX, clientY, zone.particles, (isRainbowBonus || isCosmicBonus) ? 18 : 10 + zone.level * 3);
+      showFloatingPopup(clientX, clientY - 24, `+${addPts}`, (zone.level >= 5 || isRainbowBonus || isCosmicBonus) ? 'text-yellow-200' : 'text-white');
 
       updateScoreAndComboUI();
     }
 
     function handleTrapPenaltyHit(clientX, clientY) {
-      if (!isPlaying || !isTrapActive) return;
+      if (!isPlaying || isEventPaused || !isTrapActive) return;
 
       score -= TRAP_PENALTY;
       trapHits += 1;
@@ -1459,47 +1924,89 @@
     }
 
     // =========================================================================
-    // 8. ゲーム開始・メインタイマー（30.00秒）・終了＆超ド派手ドパガキ度リザルト
+    // 9. ラウンド初期化・メインタイマー・終了＆ドパガキ度診断リザルト
     // =========================================================================
-    function startGame() {
-      ensureAudioContext();
+    function setupRoundState({ rainbowStart = false } = {}) {
+      clearInterval(mainLoopTimer);
+      clearTrapTimers();
+      restoreButtonFromTrap();
 
-      isPlaying = true;
       score = 0;
       validTaps = 0;
       combo = 0;
       trapHits = 0;
-      currentZoneIndex = 0;
+      elapsedPlaySeconds = 0;
+      currentRoundDuration = GAME_DURATION;
+      currentZoneIndex = rainbowStart ? 6 : 0;
       recentTapTimestamps = [];
+
+      isRainbowBonus = rainbowStart;
+      isCosmicBonus = false;
+      checked15sPuchun = false;
+      checkedLast5sFreeze = false;
+
+      cosmicCanvas.classList.add('hidden');
+      document.getElementById('cosmicBonusGoldBanner').classList.add('hidden');
 
       document.getElementById('hudOshiDot').style.backgroundColor = selectedMember.color;
       document.getElementById('hudOshiName').textContent = selectedMember.name;
+      document.getElementById('hudModeLabel').textContent = rainbowStart ? "🌈 虹色RUSH（妨害なし）" : "背景見守り中";
+      document.getElementById('playBottomHint').textContent = rainbowStart
+        ? "🌈 画面割れ復活虹RUSH！トラップ完全無効で叩きまくれ！"
+        : "30秒間ひたすら連打！消えたら絶対に押すな！";
+
       updateScoreAndComboUI();
       document.getElementById('timerDisplay').textContent = GAME_DURATION.toFixed(2);
       document.getElementById('timeProgressBar').style.width = '100%';
 
-      applyColorZone(TIME_ZONES[0], false);
-      restoreButtonFromTrap();
-
-      document.getElementById('selectScreen').classList.add('hidden');
-      document.getElementById('resultScreen').classList.add('hidden');
-      document.getElementById('playScreen').classList.remove('hidden');
-
+      applyColorZone(TIME_ZONES[currentZoneIndex], false);
       scheduleTraps();
-      gameStartTime = performance.now();
+    }
 
+    function startMainLoop() {
       clearInterval(mainLoopTimer);
+      lastTickTimestamp = performance.now();
+
       mainLoopTimer = setInterval(() => {
-        if (!isPlaying) return;
-        const elapsed = (performance.now() - gameStartTime) / 1000;
-        const remaining = Math.max(0, GAME_DURATION - elapsed);
+        if (!isPlaying || isEventPaused) {
+          lastTickTimestamp = performance.now();
+          return;
+        }
+
+        const now = performance.now();
+        const dt = Math.min(0.1, (now - lastTickTimestamp) / 1000);
+        lastTickTimestamp = now;
+        elapsedPlaySeconds += dt;
+
+        // 【プレミア②】15秒経過時の20%プチュン抽選
+        if (!checked15sPuchun && !isRainbowBonus && elapsedPlaySeconds >= 15.0) {
+          checked15sPuchun = true;
+          if (Math.random() < PREMIERE_PROBABILITY) {
+            triggerPuchunPremiere();
+            return;
+          }
+        }
+
+        const remaining = Math.max(0, currentRoundDuration - elapsedPlaySeconds);
+
+        // 【プレミア③】ラスト5秒（残り5.00秒以下）に入った瞬間の20%宇宙フリーズ延長抽選
+        if (!checkedLast5sFreeze && !isCosmicBonus && remaining <= 5.0 && remaining > 0) {
+          checkedLast5sFreeze = true;
+          if (Math.random() < PREMIERE_PROBABILITY) {
+            triggerCosmicFreezeExtension();
+            return;
+          }
+        }
 
         document.getElementById('timerDisplay').textContent = remaining.toFixed(2);
-        document.getElementById('timeProgressBar').style.width = `${(remaining / GAME_DURATION) * 100}%`;
+        const progressPct = Math.min(100, (remaining / GAME_DURATION) * 100);
+        document.getElementById('timeProgressBar').style.width = `${progressPct}%`;
 
-        const targetZone = TIME_ZONES.find((z) => remaining > z.minRemaining) || TIME_ZONES[TIME_ZONES.length - 1];
-        if (targetZone.level > currentZoneIndex) {
-          applyColorZone(targetZone, true);
+        if (!isRainbowBonus && !isCosmicBonus) {
+          const targetZone = TIME_ZONES.find((z) => remaining > z.minRemaining) || TIME_ZONES[TIME_ZONES.length - 1];
+          if (targetZone.level > currentZoneIndex) {
+            applyColorZone(targetZone, true);
+          }
         }
 
         if (remaining <= 0) {
@@ -1508,12 +2015,47 @@
       }, 25);
     }
 
+    function startGame(rainbowStart = false) {
+      ensureAudioContext();
+      isPlaying = true;
+      isEventPaused = false;
+
+      setupRoundState({ rainbowStart });
+
+      document.getElementById('selectScreen').classList.add('hidden');
+      document.getElementById('resultScreen').classList.add('hidden');
+      document.getElementById('playScreen').classList.remove('hidden');
+
+      startMainLoop();
+    }
+
+    // ドパガキ度計算（スコアとは完全無関係：総連打数が多いほど高く、減点・誤爆が多いほど高い）
+    function calculateDopagakiResult(totalTaps, missCount, isBonusMode) {
+      const tapMadness = Math.min(1, totalTaps / 220);
+      const missMadness = Math.min(1, missCount / 6);
+      const madnessRatio = Math.min(1, tapMadness * 0.65 + missMadness * 0.35);
+
+      if (isBonusMode) {
+        const rate = Math.round(1000 + madnessRatio * 1000); // 1000% 〜 2000%
+        const gaugeWidth = Math.min(100, Math.round(((rate - 1000) / 1000) * 100));
+        return { rate, isBonus: true, suffix: "%‼️", gaugeWidth: Math.max(25, gaugeWidth) };
+      } else {
+        const rate = Math.round(75 + madnessRatio * 125); // 75% 〜 200%
+        const gaugeWidth = Math.min(100, Math.round(((rate - 75) / 125) * 100));
+        return { rate, isBonus: false, suffix: "%", gaugeWidth: Math.max(10, gaugeWidth) };
+      }
+    }
+
     function endGame(isAdminPreview = false) {
       isPlaying = false;
+      isEventPaused = false;
       clearInterval(mainLoopTimer);
       clearTrapTimers();
       restoreButtonFromTrap();
 
+      cosmicCanvas.classList.add('hidden');
+      document.getElementById('cosmicBonusGoldBanner').classList.add('hidden');
+      document.getElementById('dynamicBgLayer').classList.remove('rainbow-rush-bg');
       document.getElementById('speedLinesOverlay').style.opacity = '0';
       document.getElementById('sunburstLayer').style.opacity = '0';
       document.getElementById('zoneCutinBanner').classList.add('hidden');
@@ -1522,71 +2064,77 @@
       document.getElementById('playScreen').classList.add('hidden');
       document.getElementById('resultScreen').classList.remove('hidden');
 
+      const isBonusMode = isRainbowBonus || isCosmicBonus;
+      const totalTaps = validTaps + trapHits;
+      const penaltyTotal = trapHits * TRAP_PENALTY;
+      const { rate, isBonus, suffix, gaugeWidth } = calculateDopagakiResult(totalTaps, trapHits, isBonusMode);
+
       document.getElementById('resultTopBadge').textContent = isAdminPreview
         ? '🛠️ ADMIN PREVIEW 🛠️'
-        : '⚡ 30 SECONDS TIME UP! ⚡';
+        : isBonus
+          ? '🌈 PREMIERE BONUS CLEAR!! 🌈'
+          : '⚡ 30 SECONDS TIME UP! ⚡';
 
-      // 誤爆回数・減点合計から算出する「ドパガキ度（0%〜120%）」
-      const penaltyTotal = trapHits * TRAP_PENALTY;
-      const dopagakiRate = Math.min(120, trapHits * 25);
-      const gaugeWidth = Math.min(100, Math.round((dopagakiRate / 120) * 100));
+      document.getElementById('dopagakiHeaderTag').textContent = isBonus
+        ? '👑 プレミアボーナス確定レベル診断 👑'
+        : '⚡ 大当たり確定レベル診断 ⚡';
 
       let rankLabel = "";
       let comment = "";
-      if (trapHits === 0) {
-        rankLabel = "🧠 鋼の理性・完全見切りマスター";
-        comment = "誤爆ゼロ！どんな激アツ演出でも冷静にトラップを回避する鉄壁の精神力。";
-      } else if (trapHits === 1) {
-        rankLabel = "⚡ 軽度ドパガキ予備軍";
-        comment = "たった1回のうっかり誤爆！まだ理性が残っている健全な連打プレイヤー。";
-      } else if (trapHits === 2) {
-        rankLabel = "🔥 脳汁中毒ドパガキ";
-        comment = "光と音に脳を焼かれて「押すな!!」の文字が視界から消えている典型的なドパガキ！";
-      } else if (trapHits === 3) {
+      if (isBonus) {
+        rankLabel = rate >= 1650 ? "🌌 神域のドパガキ超越体" : "🌈 脳汁オーバーフロー・特級ドパガキ";
+        comment = `ボーナス突入の狂気連打（総タップ${totalTaps}回 / 誤爆${trapHits}回）で${rate}${suffix}到達！理性は完全に宇宙へ飛んだ！`;
+      } else if (rate >= 175) {
+        rankLabel = "🔥 限界突破・脳死ドパガキ神";
+        comment = `トラップも気にせず${totalTaps}回連打＆誤爆${trapHits}回！脳汁ダダ漏れの狂気プレイヤー！`;
+      } else if (rate >= 135) {
         rankLabel = "💥 重度ドパガキ・指暴走モード";
-        comment = "ボタンが消えても指が勝手に連打を続ける末期症状！脳汁オーバーフロー寸前！";
+        comment = `激しい連打（${totalTaps}回）と誤爆（${trapHits}回）で脳汁が溢れ出しているぞ！`;
+      } else if (rate >= 100) {
+        rankLabel = "⚡ ノリノリドパガキ予備軍";
+        comment = `いい勢いで${totalTaps}回連打！さらに理性を捨てて叩きまくれば200%が見える！`;
       } else {
-        rankLabel = "🌈 限界突破・特級ドパガキ神";
-        comment = "トラップを全部踏み抜く圧倒的脳汁ジャンキー！もはや理性という概念が存在しない！";
+        rankLabel = "🧠 冷静すぎる指先";
+        comment = `総タップ${totalTaps}回・誤爆${trapHits}回。まだ理性が残っているぞ、次は脳を溶かそう！`;
       }
 
-      // 選んだ推しのミニアイコンと名前バッジのみ配置（セリフ欄なし）
       document.getElementById('resOshiMiniAvatar').innerHTML = createMemberAvatarHTML(selectedMember, 'mini');
       document.getElementById('resOshiName').textContent = selectedMember.name;
 
-      // ドパガキ度メガ表示＆叩きつけバウンドアニメーション再発火
       const megaWrap = document.getElementById('dopagakiMegaWrap');
       megaWrap.classList.remove('dopagaki-number-slam');
       void megaWrap.offsetWidth;
       megaWrap.classList.add('dopagaki-number-slam');
 
-      document.getElementById('dopagakiPercent').textContent = `${dopagakiRate}`;
+      const pctEl = document.getElementById('dopagakiPercent');
+      const suffixEl = document.getElementById('dopagakiSuffix');
+      pctEl.textContent = `${rate}`;
+      suffixEl.textContent = suffix;
+      pctEl.style.fontSize = isBonus ? "clamp(3.3rem, 15vw, 5.8rem)" : "clamp(4.2rem, 19vw, 7.2rem)";
+
       document.getElementById('dopagakiGaugeBar').style.width = `${gaugeWidth}%`;
       document.getElementById('dopagakiRankLabel').textContent = rankLabel;
       document.getElementById('dopagakiComment').textContent = comment;
 
-      // 戦績内訳（最終スコア・総タップ数・トラップ誤爆回数・減点合計）
-      const totalTaps = validTaps + trapHits;
       document.getElementById('resFinalScore').textContent = `${score}pt`;
       document.getElementById('resTotalTaps').textContent = `${totalTaps}回`;
       document.getElementById('resTrapHits').textContent = `${trapHits}回`;
       document.getElementById('resPenaltyTotal').textContent = penaltyTotal > 0 ? `-${penaltyTotal}pt` : `0pt`;
 
-      // 画面フラッシュ＆祝福パーティクル＆ファンファーレ
       triggerScreenFlash('rgba(253, 224, 71, 0.5)');
-      playResultFanfare(trapHits);
+      playResultFanfare(isBonus);
       spawnParticles(
         window.innerWidth / 2,
         window.innerHeight * 0.42,
         ['#ff0080', '#ffe600', '#00e676', '#00e5ff', '#d500f9', '#ffffff'],
-        44
+        isBonus ? 60 : 44
       );
 
-      latestShareText = `【ドパガキ連打☆推しフェス！】\n推し：${selectedMember.name}\n最終スコア：${score}pt（総タップ${totalTaps}回 / 誤爆${trapHits}回 / 減点-${penaltyTotal}pt）\n診断結果：ドパガキ度 ${dopagakiRate}%【${rankLabel}】\n#ドパガキ連打推しフェス`;
+      latestShareText = `【ドパガキ連打☆推しフェス！】\n推し：${selectedMember.name}\n最終スコア：${score}pt（総タップ${totalTaps}回 / 誤爆${trapHits}回 / 減点-${penaltyTotal}pt）\n診断結果：ドパガキ度 ${rate}${suffix}【${rankLabel}】\n#ドパガキ連打推しフェス`;
     }
 
     // =========================================================================
-    // 9. イベントリスナー登録（pointerdown統一＆Spaceキー＆管理者コマンド）
+    // 10. イベントリスナー登録（pointerdown統一＆Spaceキー＆隠し長押しコマンド）
     // =========================================================================
     function showToast(msg) {
       const toast = document.getElementById('toastMessage');
@@ -1598,7 +2146,7 @@
     }
 
     document.getElementById('startBtn').addEventListener('click', () => {
-      startGame();
+      startGame(false);
     });
 
     document.getElementById('pachinkoButtonUnit').addEventListener('pointerdown', (e) => {
@@ -1612,7 +2160,7 @@
     });
 
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' && !e.repeat && isPlaying) {
+      if (e.code === 'Space' && !e.repeat && isPlaying && !isEventPaused) {
         e.preventDefault();
         const rect = document.getElementById('pachinkoButtonUnit').getBoundingClientRect();
         const cx = rect.left + rect.width / 2;
@@ -1625,13 +2173,68 @@
       }
     });
 
-    // 「もう一回脳汁を出す」ボタン
-    document.getElementById('retrySameOshiBtn').addEventListener('click', () => {
-      startGame();
+    // 「もう一回脳汁を出す」ボタン：20%で画面割れ復活虹30秒RUSH、または4秒長押しで確定発動
+    const retryBtn = document.getElementById('retrySameOshiBtn');
+    let retryLongPressTimer = null;
+    let retryLongPressTriggered = false;
+
+    retryBtn.addEventListener('pointerdown', () => {
+      retryLongPressTriggered = false;
+      clearTimeout(retryLongPressTimer);
+      retryLongPressTimer = setTimeout(() => {
+        retryLongPressTriggered = true;
+        triggerShatterRainbowRestart();
+      }, 4000);
+    });
+
+    const cancelRetryPress = () => clearTimeout(retryLongPressTimer);
+    retryBtn.addEventListener('pointerup', cancelRetryPress);
+    retryBtn.addEventListener('pointerleave', cancelRetryPress);
+    retryBtn.addEventListener('pointercancel', cancelRetryPress);
+
+    retryBtn.addEventListener('click', () => {
+      if (retryLongPressTriggered) return;
+      if (Math.random() < PREMIERE_PROBABILITY) {
+        triggerShatterRainbowRestart();
+      } else {
+        startGame(false);
+      }
+    });
+
+    // 4秒長押し隠しトリガー（右上＝ラスト5秒宇宙フリーズ、下部中央＝15秒プチュン）
+    function attachSecretLongPress(element, durationMs, onTrigger) {
+      let timer = null;
+      element.addEventListener('pointerdown', (e) => {
+        e.stopPropagation();
+        clearTimeout(timer);
+        timer = setTimeout(() => {
+          onTrigger();
+        }, durationMs);
+      });
+      const cancel = () => clearTimeout(timer);
+      element.addEventListener('pointerup', cancel);
+      element.addEventListener('pointerleave', cancel);
+      element.addEventListener('pointercancel', cancel);
+    }
+
+    attachSecretLongPress(document.getElementById('secretTopRightCosmic'), 4000, () => {
+      if (isPlaying && !isEventPaused && !isCosmicBonus) {
+        checkedLast5sFreeze = true;
+        triggerCosmicFreezeExtension();
+      }
+    });
+
+    attachSecretLongPress(document.getElementById('secretBottomPuchun'), 4000, () => {
+      if (isPlaying && !isEventPaused) {
+        checked15sPuchun = true;
+        triggerPuchunPremiere();
+      }
     });
 
     // 「推しを変えに行く」ボタン
     document.getElementById('changeOshiBtn').addEventListener('click', () => {
+      isRainbowBonus = false;
+      isCosmicBonus = false;
       applyColorZone(TIME_ZONES[0], false);
       document.getElementById('resultScreen').classList.add('hidden');
       document.getElementById('playScreen').classList.add('hidden');
@@ -1668,7 +2271,7 @@
           endGame(true);
         } else {
           score = 195;
-          validTaps = 285;
+          validTaps = 195;
           trapHits = 3;
           endGame(true);
         }
